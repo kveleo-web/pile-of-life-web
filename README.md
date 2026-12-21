@@ -8,7 +8,7 @@ Bilingual (**HU / EN**) retro-OS pixel-art psychological game about **burnout, h
 ## Features
 
 - **100% self-contained single-file build** (`dist/pile-of-life.html`): zero external fonts, CDNs, or network calls.
-- **Crisp procedural pixel-art engine** (`js/pixel_art.js`): integer-locked rendering, 4×4 Bayer ordered dithering, stipple horizons, built-in 5×7 bitmap font with full Hungarian diacritics (`áéíóöőúüű`), animated 112×112 portrait with 6 emotional states, 5-tier desk plant, and 18+ stacked heap item sprites.
+- **Pure hand-crafted 3-ink pixel art** (`scripts/craft_pixel_art.py` → `js/art_atlas.js`): 44 zero-AI low-resolution indexed assets (56×56 portraits, 34×28 colleagues, 220×118 desk/boot/confrontation/labyrinth, 160×88 daydreams & endings, 20–38 px props & crying skull), Bayer/checkerboard/scanline dithering, and a built-in 5×7 bitmap font with full Hungarian diacritics (`áéíóöőúüű`).
 - **7 dynamic retro-OS palettes** (auto-switching by mood/phase or manually selectable under `PALETTA / PALETTE`):
   - `WORLD OF HORROR` (bone paper & crimson)
   - `VERMILION OS` (warm retro OS)
