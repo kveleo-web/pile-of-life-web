@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PILE OF LIFE — Pixelart Játék (HU / EN)</title>
+  <meta name="description" content="Retro-OS pixelart pszichológiai játék a kiégésről, a halmozásról és a limerenciáról — kétnyelvű (HU/EN) böngészős kiadás.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23141214'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%23e8dfc5'/%3E%3Crect x='3' y='3' width='10' height='3' fill='%23c92a2a'/%3E%3Crect x='4' y='8' width='3' height='4' fill='%23141214'/%3E%3Crect x='8' y='7' width='4' height='5' fill='%233a4b3c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <div id="os-shell" class="os-shell crt-on" data-palette="vermilion">
+    <!-- Top Retro-Mac Menu Bar -->
+    <header class="os-menubar" role="banner">
+      <div class="menubar-left">
+        <span class="brand-mark"><span class="brand-dot"></span>PILE OF LIFE</span>
+
+        <div class="menu-wrap">
+          <button type="button" id="btn-menu-palette" class="menu-btn"><span id="lbl-menu-palette">PALETTA</span> ▾</button>
+          <div id="dd-palette" class="menu-dropdown" role="menu"></div>
+        </div>
+
+        <div class="menu-wrap">
+          <button type="button" id="btn-menu-demo" class="menu-btn"><span id="lbl-menu-demo">ESZKÖZÖK</span> ▾</button>
+          <div id="dd-demo" class="menu-dropdown" role="menu"></div>
+        </div>
+
+        <button type="button" id="btn-menu-help" class="menu-btn"><span id="lbl-menu-help">SÚGÓ</span></button>
+      </div>
+
+      <div class="menubar-right">
+        <button type="button" id="btn-audio" class="menu-btn">HANG: BE</button>
+        <button type="button" id="btn-crt" class="menu-btn">CRT: BE</button>
+        <button type="button" id="btn-lang" class="menu-btn lang-btn">HU ⇄</button>
+        <span id="menubar-clock" class="menubar-clock">1. NAP · 09:00</span>
+      </div>
+    </header>
+
+    <!-- Main Desktop Grid -->
+    <main class="os-desktop">
+      <!-- Left Column: Scene Canvas, Active App Window, Timestamped Log -->
+      <section class="os-main-col">
+        <div class="os-win">
+          <div class="os-win-titlebar accent-bar">
+            <span id="win-scene-title" class="win-title-text">ÍRÓASZTAL &amp; KUPAC</span>
+            <span class="win-controls"><span class="win-glyph">_</span><span class="win-glyph">□</span></span>
+          </div>
+          <div class="os-win-body flush">
+            <div class="scene-frame">
+              <canvas id="scene-canvas" width="440" height="236"></canvas>
+              <div id="os-toast" class="os-toast" role="status">
+                <div class="os-toast-head"><span id="toast-title"></span><span>▸</span></div>
+                <div id="toast-body" class="os-toast-body"></div>
+              </div>
+            </div>
+            <div class="scene-caption-bar">
+              <div class="flex-row">
+                <span id="pill-mood" class="scene-pill">egész jó</span>
+                <span id="scene-pal-label" class="small-text muted">VERMILION</span>
+              </div>
+              <strong id="scene-cash-label">€520</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="os-win">
+          <div class="os-win-titlebar">
+            <span id="win-app-title" class="win-title-text">PARANCSOK</span>
+            <span class="win-controls"><span class="win-glyph">■</span></span>
+          </div>
+          <div id="app-container" class="os-win-body"></div>
+        </div>
+
+        <div class="os-win">
+          <div class="os-win-titlebar ink-bar">
+            <span id="win-log-title" class="win-title-text">NAPLÓ</span>
+            <span class="win-controls"><span class="win-glyph">≡</span></span>
+          </div>
+          <div id="log-box" class="log-box" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Portrait + Player, Conditions, Quick Heap Chips -->
+      <aside class="os-side-col">
+        <div class="os-win">
+          <div class="os-win-titlebar">
+            <span id="win-portrait-title" class="win-title-text">PORTRE.EXE</span>
+            <span class="win-controls"><span class="win-glyph">×</span></span>
+          </div>
+          <div class="os-win-body">
+            <div class="portrait-wrap">
+              <div class="portrait-box">
+                <canvas id="portrait-canvas" width="112" height="112"></canvas>
+              </div>
+              <div class="portrait-meta">
+                <div class="stat-row">
+                  <div class="stat-label"><span id="lbl-stat-mood">KEDV</span><span id="val-stat-mood">74%</span></div>
+                  <div class="px-meter"><div id="bar-stat-mood" class="px-meter-fill" style="width:74%"></div></div>
+                </div>
+                <div class="stat-row">
+                  <div class="stat-label"><span id="lbl-stat-fire">HŐFOK</span><span id="val-stat-fire">0/10</span></div>
+                  <div class="px-meter"><div id="bar-stat-fire" class="px-meter-fill accent" style="width:0%"></div></div>
+                </div>
+                <div class="stat-row">
+                  <div class="stat-label"><span id="lbl-stat-money">PÉNZ</span><span id="val-stat-money">€520</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-player">
+              <button type="button" id="btn-player-toggle" class="px-btn small">♪</button>
+              <span id="player-track" class="player-track">01_OFFICE_HUM.MID</span>
+              <span id="eq-bars" class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="os-win">
+          <div class="os-win-titlebar accent-bar">
+            <span id="win-status-title" class="win-title-text">ÁLLAPOT / HELYZET</span>
+          </div>
+          <div id="condition-list" class="os-win-body condition-list"></div>
+        </div>
+
+        <div class="os-win">
+          <div class="os-win-titlebar">
+            <span id="win-heap-title" class="win-title-text">A KUPAC (2)</span>
+          </div>
+          <div id="heap-chips" class="os-win-body heap-chips"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Boot Screen Overlay (Ghostline 1-bit Mac Notepad) -->
+    <div id="boot-overlay" class="os-overlay">
+      <div class="boot-win">
+        <div class="os-win-titlebar">
+          <span id="boot-title" class="win-title-text">Névtelen - Jegyzettömb</span>
+          <span class="win-controls"><span class="win-glyph">_</span><span class="win-glyph">×</span></span>
+        </div>
+        <div class="boot-canvas-wrap">
+          <canvas id="boot-canvas" width="440" height="236"></canvas>
+        </div>
+        <div class="boot-panel">
+          <h1 id="boot-premise" class="boot-premise" style="margin:0;font-size:15px;">nem a munkáját játszod. azt játszod, kinek csinálja.</h1>
+          <p id="boot-sub" class="small-text muted" style="margin:0;"></p>
+          <div class="boot-actions">
+            <div class="boot-lang-toggle">
+              <button type="button" id="boot-lang-hu" class="boot-lang-btn active">MAGYAR</button>
+              <button type="button" id="boot-lang-en" class="boot-lang-btn">ENGLISH</button>
+            </div>
+            <button type="button" id="btn-boot-start" class="boot-start-btn">SZIMULÁCIÓ INDÍTÁSA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ending Modal Overlay -->
+    <div id="ending-overlay" class="os-overlay hidden">
+      <div id="ending-win" class="modal-win"></div>
+    </div>
+
+    <!-- Help Modal Overlay -->
+    <div id="help-overlay" class="os-overlay hidden">
+      <div class="modal-win" style="max-width:460px;">
+        <div class="os-win-titlebar accent-bar">
+          <span id="help-title" class="win-title-text">SÚGÓ</span>
+          <span class="win-controls"><button type="button" id="btn-help-close" class="win-glyph clickable">×</button></span>
+        </div>
+        <div class="os-win-body">
+          <div id="help-body" style="white-space:pre-line;font-size:12px;line-height:1.45;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cascading Win95 Error Popup Layer -->
+    <div id="popup-layer"></div>
+  </div>
+
+  <script src="js/palettes.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/content_data.js"></script>
+  <script src="js/art_atlas.js"></script>
+  <script src="js/pixel_art.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui_views.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
