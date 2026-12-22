@@ -14,6 +14,23 @@
     return '<button type="button" class="px-btn small" data-action="go-hub">' + esc(POL.t("hubBack")) + '</button>';
   }
 
+  // Crisp 16x16 hand-plotted inline pixel SVG icons
+  var ICONS = {
+    ping: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 3h12v8H7l-3 3v-3H2V3zm2 2v4h8V5H4zm1 1h2v2H5V6zm4 0h2v2H9V6z"/></svg>',
+    mail: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M1 3h14v10H1V3zm2 2v6h10V5H3zm1 0l4 4 4-4H4z"/></svg>',
+    meeting: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M1 4h10v8H1V4zm2 2v4h6V6H3zm9 1l3-2v6l-3-2V7z"/></svg>',
+    browser: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M1 2h14v12H1V2zm2 4v6h10V6H3zm0-2v1h2V4H3zm3 0v1h2V4H6z"/></svg>',
+    hobby: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M7 1h2v4h4v2h-3v2h2v4H9v-2H7v2H4V9h2V7H3V5h4V1z"/></svg>',
+    home: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M7 2h2v2h2v2h2v2h-1v6H4V8H3V6h2V4h2V2zm-1 7v3h4V9H6z"/></svg>',
+    heap: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M5 2h6v5H5V2zm2 2v1h2V4H7zM2 8h5v6H2V8zm7 0h5v6H9V8zm-5 2v2h1v-2H4zm7 0v2h1v-2h-1z"/></svg>',
+    next: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 7h8V4h2v2h2v4h-2v2h-2V9H2V7z"/></svg>',
+    evening: '<svg class="px-svg-ico" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M6 2h4v2H8v2H6v4h2v2h2v2H6v-2H4v-2H2V6h2V4h2V2z"/></svg>'
+  };
+
+  function iconHtml(name) {
+    return ICONS[name] || ICONS.heap;
+  }
+
   function renderHub(state) {
     var pingAlert = state.pendingPing ? " has-alert" : "";
     var mailAlert = state.pendingMail ? " has-alert" : "";
@@ -24,48 +41,48 @@
     return (
       '<div class="cmd-grid">' +
         '<button type="button" class="cmd-tile' + pingAlert + '" data-action="open-ping">' +
-          '<span class="tile-ico">[@]</span>' +
+          iconHtml("ping") +
           '<span>' + esc(POL.t("hubPing")) + '</span>' +
           '<span class="tile-sub">' + esc(state.pendingPing ? POL.t("subWaiting") : POL.t("subIdle")) + '</span>' +
         '</button>' +
         '<button type="button" class="cmd-tile' + mailAlert + '" data-action="open-mail">' +
-          '<span class="tile-ico">[=]</span>' +
+          iconHtml("mail") +
           '<span>' + esc(POL.t("hubPostbox")) + '</span>' +
           '<span class="tile-sub">' + esc(state.pendingMail ? POL.t("subWaiting") : POL.t("subIdle")) + '</span>' +
         '</button>' +
         '<button type="button" class="cmd-tile' + meetAlert + '" data-action="open-meeting">' +
-          '<span class="tile-ico">[▣]</span>' +
+          iconHtml("meeting") +
           '<span>' + esc(POL.t("hubMeeting")) + '</span>' +
           '<span class="tile-sub">' + esc(state.pendingMeeting ? POL.t("subCall") : POL.t("subIdle")) + '</span>' +
         '</button>' +
         '<button type="button" class="cmd-tile" data-action="open-browser">' +
-          '<span class="tile-ico">[◈]</span>' +
+          iconHtml("browser") +
           '<span>' + esc(POL.t("hubBrowser")) + '</span>' +
           '<span class="tile-sub">' + esc(POL.t("subTabs")) + '</span>' +
         '</button>' +
         '<button type="button" class="cmd-tile" data-action="open-hobby">' +
-          '<span class="tile-ico">[★]</span>' +
+          iconHtml("hobby") +
           '<span>' + esc(POL.t("hubHobby")) + '</span>' +
           '<span class="tile-sub">' + esc(state.hobby ? POL.t("subStage", { s: state.hobby.stage + 1 }) : POL.t("subNone")) + '</span>' +
         '</button>' +
         '<button type="button" class="cmd-tile" data-action="open-home">' +
-          '<span class="tile-ico">[⌂]</span>' +
+          iconHtml("home") +
           '<span>' + esc(POL.t("hubHome")) + '</span>' +
           '<span class="tile-sub">' + esc(POL.t("subCare")) + '</span>' +
         '</button>' +
         '<button type="button" class="cmd-tile" data-action="open-heap">' +
-          '<span class="tile-ico">[▲]</span>' +
+          iconHtml("heap") +
           '<span>' + esc(POL.t("hubHeap")) + '</span>' +
           '<span class="tile-sub">' + esc(waitProps > 0 ? waitProps + " · " + POL.t("stWaiting") : state.pile.length + (POL.lang === "en" ? " pcs" : " db")) + '</span>' +
         '</button>' +
         (readyEvening
           ? '<button type="button" class="cmd-tile evening-tile" data-action="start-evening">' +
-              '<span class="tile-ico">[☾]</span>' +
+              iconHtml("evening") +
               '<span>' + esc(POL.t("hubEvening")) + '</span>' +
               '<span class="tile-sub">' + esc(POL.t("hubEveningSub")) + '</span>' +
             '</button>'
           : '<button type="button" class="cmd-tile" data-action="pass-time">' +
-              '<span class="tile-ico">[→]</span>' +
+              iconHtml("next") +
               '<span>' + esc(POL.t("hubNext")) + '</span>' +
               '<span class="tile-sub">' + esc(POL.t("hubNextSub")) + '</span>' +
             '</button>') +
@@ -560,12 +577,84 @@
     if (layer) layer.innerHTML = "";
   }
 
+  function renderDesktopIcons(state) {
+    var readyEvening = state.clockMin >= 960;
+    var items = [
+      { id: "ping", action: "open-ping", label: POL.t("hubPing"), alert: !!state.pendingPing, active: state.view === "ping" },
+      { id: "mail", action: "open-mail", label: POL.t("hubPostbox"), alert: !!state.pendingMail, active: state.view === "postbox" },
+      { id: "meeting", action: "open-meeting", label: POL.t("hubMeeting"), alert: !!state.pendingMeeting, active: state.view === "meeting" },
+      { id: "browser", action: "open-browser", label: POL.t("hubBrowser"), alert: false, active: state.view === "browser" },
+      { id: "hobby", action: "open-hobby", label: POL.t("hubHobby"), alert: false, active: state.view === "hobby" },
+      { id: "home", action: "open-home", label: POL.t("hubHome"), alert: false, active: state.view === "home" },
+      { id: "heap", action: "open-heap", label: POL.t("hubHeap"), alert: false, active: state.view === "heap" },
+      readyEvening
+        ? { id: "evening", action: "start-evening", label: POL.lang === "en" ? "NIGHT" : "ESTE", alert: true, active: state.view === "stay" || state.view === "labyrinth" || state.view === "repack" }
+        : { id: "next", action: "pass-time", label: POL.lang === "en" ? "+45M" : "+45P", alert: false, active: false }
+    ];
+    return items.map(function (it) {
+      var cls = "desk-icon" + (it.active ? " active" : (it.alert ? " has-alert" : ""));
+      return '<button type="button" class="' + cls + '" data-action="' + it.action + '">' +
+        (it.alert ? '<span class="alert-dot"></span>' : '') +
+        iconHtml(it.id) +
+        '<span>' + esc(it.label) + '</span>' +
+      '</button>';
+    }).join("");
+  }
+
+  function renderDossier(state) {
+    if (state.crush) {
+      var col = state.findColleague(state.crush.name) || { role: "" };
+      var word = state.crush.seedWord || (POL.lang === "en" ? "nice" : "kedves");
+      return '<div class="dossier-card">' +
+        '<canvas id="crush-canvas" width="68" height="56"></canvas>' +
+        '<div class="dossier-meta">' +
+          '<strong>' + esc(state.crush.name) + '</strong>' +
+          '<span class="muted">' + esc(POL.pickText(col.role)) + '</span>' +
+          '<span class="scene-pill hot">' + esc(POL.t("condCrushSub", { h: Math.round(state.crush.heat) })) + '</span>' +
+          '<span class="small-text muted">' + esc(POL.t("dossierQuote")) + '</span>' +
+          '<span class="dossier-quote">„' + esc(word) + '”</span>' +
+        '</div>' +
+      '</div>';
+    }
+    var memoKey = state.greyGap ? "memoGrey" : (state.tier <= 1 ? "memoHeat" : "memoEmpty");
+    return '<div class="sticky-memo">' + esc(POL.t(memoKey)) + '</div>';
+  }
+
+  function renderCalendar(state) {
+    var cells = [];
+    for (var d = 1; d <= 14; d++) {
+      var cls = "cal-cell" + (d < state.day ? " past" : (d === state.day ? " today" : "")) + (d === 8 ? " monday" : "");
+      cells.push('<div class="' + cls + '">' + (d === 8 ? "8★" : d) + '</div>');
+    }
+    return '<div class="cal-grid">' + cells.join("") + '</div>' +
+      '<div class="cal-legend"><span>' + esc(POL.t("statDay")) + ' ' + state.day + '/14</span><span>' + esc(POL.t("calDayHint")) + '</span></div>';
+  }
+
+  function renderTaskbarSwatches() {
+    var list = POL.SWATCH_PALETTES || ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline"];
+    var autoSel = POL.paletteMode === "auto" ? " selected" : "";
+    var btns = ['<button type="button" class="swatch-btn' + autoSel + '" data-palette-pick="auto" title="AUTO" style="background:var(--surface);color:var(--ink);">A</button>'];
+    list.forEach(function (id) {
+      var p = POL.PALETTES[id];
+      var sel = POL.paletteMode === id ? " selected" : "";
+      var chipBg = id === "amber_lcd" ? p.paper : (id === "ghostline" ? "linear-gradient(135deg,#f4f3ec 50%,#101012 50%)" : p.accent);
+      btns.push(
+        '<button type="button" class="swatch-btn' + sel + '" data-palette-pick="' + id + '" title="' + esc(POL.SWATCH_LABELS[id] || id) + '" style="background:' + chipBg + ';border-color:' + p.ink + ';"></button>'
+      );
+    });
+    return btns.join("");
+  }
+
   POL.UI = {
     esc: esc,
     renderApp: renderApp,
     renderConditions: renderConditions,
     renderHeapChips: renderHeapChips,
     renderEndingCard: renderEndingCard,
+    renderDesktopIcons: renderDesktopIcons,
+    renderDossier: renderDossier,
+    renderCalendar: renderCalendar,
+    renderTaskbarSwatches: renderTaskbarSwatches,
     spawnPopup: spawnPopup,
     spawnPopupCascade: spawnPopupCascade,
     clearPopups: clearPopups

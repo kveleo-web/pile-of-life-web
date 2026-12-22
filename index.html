@@ -13,7 +13,7 @@
     <!-- Top Retro-Mac Menu Bar -->
     <header class="os-menubar" role="banner">
       <div class="menubar-left">
-        <span class="brand-mark"><span class="brand-dot"></span>PILE OF LIFE</span>
+        <span class="brand-mark"><span class="brand-dot pwr-led"></span>PILE OF LIFE</span>
 
         <div class="menu-wrap">
           <button type="button" id="btn-menu-palette" class="menu-btn"><span id="lbl-menu-palette">PALETTA</span> ▾</button>
@@ -36,53 +36,75 @@
       </div>
     </header>
 
-    <!-- Main Desktop Grid -->
+    <!-- Full-Viewport 3-Column Retro-OS Desktop -->
     <main class="os-desktop">
-      <!-- Left Column: Scene Canvas, Active App Window, Timestamped Log -->
-      <section class="os-main-col">
+      <!-- Left Rail: Desktop Icons, Crush Dossier / Memo, 14-Day Calendar -->
+      <aside class="os-left-rail">
         <div class="os-win">
+          <div class="os-win-titlebar">
+            <span id="win-desktop-title" class="win-title-text">ASZTAL.SYS</span>
+            <span class="win-controls"><span class="win-glyph">▦</span></span>
+          </div>
+          <div id="desktop-icons" class="os-win-body desktop-icon-grid"></div>
+        </div>
+
+        <div class="os-win">
+          <div class="os-win-titlebar accent-bar">
+            <span id="win-dossier-title" class="win-title-text">JEGYZET.TXT</span>
+            <span class="win-controls"><span class="win-glyph">●</span></span>
+          </div>
+          <div id="dossier-box" class="os-win-body"></div>
+        </div>
+
+        <div class="os-win cal-win">
+          <div class="os-win-titlebar">
+            <span id="win-cal-title" class="win-title-text">NAPTÁR · 14 NAP</span>
+            <span class="win-controls"><span class="win-glyph">▤</span></span>
+          </div>
+          <div id="calendar-grid" class="os-win-body"></div>
+        </div>
+      </aside>
+
+      <!-- Center Column: Desk/Scene Viewport + Active App Window -->
+      <section class="os-main-col">
+        <div class="os-win scene-win">
           <div class="os-win-titlebar accent-bar">
             <span id="win-scene-title" class="win-title-text">ÍRÓASZTAL &amp; KUPAC</span>
             <span class="win-controls"><span class="win-glyph">_</span><span class="win-glyph">□</span></span>
           </div>
           <div class="os-win-body flush">
-            <div class="scene-frame">
-              <canvas id="scene-canvas" width="440" height="236"></canvas>
-              <div id="os-toast" class="os-toast" role="status">
-                <div class="os-toast-head"><span id="toast-title"></span><span>▸</span></div>
-                <div id="toast-body" class="os-toast-body"></div>
+            <div class="scene-bezel">
+              <div class="scene-frame">
+                <canvas id="scene-canvas" width="440" height="236"></canvas>
+                <div id="os-toast" class="os-toast" role="status">
+                  <div class="os-toast-head"><span id="toast-title"></span><span>▸</span></div>
+                  <div id="toast-body" class="os-toast-body"></div>
+                </div>
               </div>
             </div>
             <div class="scene-caption-bar">
               <div class="flex-row">
                 <span id="pill-mood" class="scene-pill">egész jó</span>
                 <span id="scene-pal-label" class="small-text muted">VERMILION</span>
+                <span id="scene-hot-hint" class="scene-hot-hint muted">katt: monitor · növény · kupac</span>
               </div>
               <strong id="scene-cash-label">€520</strong>
             </div>
           </div>
         </div>
 
-        <div class="os-win">
+        <div class="os-win app-win">
           <div class="os-win-titlebar">
             <span id="win-app-title" class="win-title-text">PARANCSOK</span>
             <span class="win-controls"><span class="win-glyph">■</span></span>
           </div>
           <div id="app-container" class="os-win-body"></div>
         </div>
-
-        <div class="os-win">
-          <div class="os-win-titlebar ink-bar">
-            <span id="win-log-title" class="win-title-text">NAPLÓ</span>
-            <span class="win-controls"><span class="win-glyph">≡</span></span>
-          </div>
-          <div id="log-box" class="log-box" aria-live="polite"></div>
-        </div>
       </section>
 
-      <!-- Right Column: Portrait + Player, Conditions, Quick Heap Chips -->
+      <!-- Right Column: Portrait + Player, Conditions, Quick Heap, Always-Visible Log -->
       <aside class="os-side-col">
-        <div class="os-win">
+        <div class="os-win portrait-win">
           <div class="os-win-titlebar">
             <span id="win-portrait-title" class="win-title-text">PORTRE.EXE</span>
             <span class="win-controls"><span class="win-glyph">×</span></span>
@@ -94,7 +116,7 @@
               </div>
               <div class="portrait-meta">
                 <div class="stat-row">
-                  <div class="stat-label"><span id="lbl-stat-mood">KEDV</span><span id="val-stat-mood">74%</span></div>
+                  <div class="stat-label"><span id="lbl-stat-mood">KEDV</span><span id="val-stat-mood">egész jó</span></div>
                   <div class="px-meter"><div id="bar-stat-mood" class="px-meter-fill" style="width:74%"></div></div>
                 </div>
                 <div class="stat-row">
@@ -109,46 +131,113 @@
             <div class="mini-player">
               <button type="button" id="btn-player-toggle" class="px-btn small">♪</button>
               <span id="player-track" class="player-track">01_OFFICE_HUM.MID</span>
-              <span id="eq-bars" class="eq-bars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+              <span id="eq-bars" class="eq-bars">
+                <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+              </span>
             </div>
           </div>
         </div>
 
-        <div class="os-win">
+        <div class="os-win status-win">
           <div class="os-win-titlebar accent-bar">
             <span id="win-status-title" class="win-title-text">ÁLLAPOT / HELYZET</span>
           </div>
           <div id="condition-list" class="os-win-body condition-list"></div>
         </div>
 
-        <div class="os-win">
+        <div class="os-win heap-win">
           <div class="os-win-titlebar">
             <span id="win-heap-title" class="win-title-text">A KUPAC (2)</span>
           </div>
           <div id="heap-chips" class="os-win-body heap-chips"></div>
         </div>
+
+        <div class="os-win log-win">
+          <div class="os-win-titlebar ink-bar">
+            <span id="win-log-title" class="win-title-text">NAPLÓ</span>
+            <span class="win-controls"><span class="win-glyph">≡</span></span>
+          </div>
+          <div id="log-box" class="log-box" aria-live="polite"></div>
+        </div>
       </aside>
     </main>
 
-    <!-- Boot Screen Overlay (Ghostline 1-bit Mac Notepad) -->
-    <div id="boot-overlay" class="os-overlay">
-      <div class="boot-win">
-        <div class="os-win-titlebar">
-          <span id="boot-title" class="win-title-text">Névtelen - Jegyzettömb</span>
-          <span class="win-controls"><span class="win-glyph">_</span><span class="win-glyph">×</span></span>
+    <!-- Bottom Full-Width Retro Taskbar -->
+    <footer class="os-taskbar" role="contentinfo">
+      <div class="taskbar-left">
+        <button type="button" id="btn-taskbar-start" class="taskbar-start-btn"><span class="brand-dot"></span><span id="lbl-taskbar-start">START</span></button>
+        <span id="taskbar-active-app" class="taskbar-tab">PARANCSOK</span>
+        <button type="button" id="btn-taskbar-popup" class="taskbar-mini-btn"><span id="lbl-taskbar-popup">POPUP!</span></button>
+      </div>
+      <div id="taskbar-ticker" class="taskbar-ticker">PILE_OF_LIFE.OS v1.4 · 09:00</div>
+      <div id="taskbar-swatches" class="swatch-strip"></div>
+    </footer>
+
+    <!-- Full-Desktop Playful Interactive Start Screen -->
+    <div id="boot-overlay" class="os-overlay boot-fullscreen">
+      <div class="boot-topbar">
+        <div class="menubar-left">
+          <span class="brand-mark"><span class="brand-dot pwr-led"></span>PILE OF LIFE · OS v1.4</span>
+          <span id="boot-mode-tag" class="boot-mode-tag">14 NAP · 5 BEFEJEZÉS · KÉZI PIXELART</span>
         </div>
-        <div class="boot-canvas-wrap">
-          <canvas id="boot-canvas" width="440" height="236"></canvas>
+        <div class="menubar-right">
+          <button type="button" id="boot-btn-audio" class="menu-btn">HANG: BE</button>
+          <button type="button" id="boot-btn-crt" class="menu-btn">CRT: BE</button>
+          <div class="boot-lang-toggle">
+            <button type="button" id="boot-lang-hu" class="boot-lang-btn active">MAGYAR</button>
+            <button type="button" id="boot-lang-en" class="boot-lang-btn">ENGLISH</button>
+          </div>
         </div>
-        <div class="boot-panel">
-          <h1 id="boot-premise" class="boot-premise" style="margin:0;font-size:15px;">nem a munkáját játszod. azt játszod, kinek csinálja.</h1>
-          <p id="boot-sub" class="small-text muted" style="margin:0;"></p>
-          <div class="boot-actions">
-            <div class="boot-lang-toggle">
-              <button type="button" id="boot-lang-hu" class="boot-lang-btn active">MAGYAR</button>
-              <button type="button" id="boot-lang-en" class="boot-lang-btn">ENGLISH</button>
+      </div>
+
+      <div class="boot-stage">
+        <!-- Left Panel: Animated Boot Check Log -->
+        <div class="os-win boot-side-win">
+          <div class="os-win-titlebar ink-bar">
+            <span id="boot-log-title" class="win-title-text">BOOT_CHECK.LOG</span>
+            <span class="win-controls"><span class="win-glyph">_</span></span>
+          </div>
+          <div class="os-win-body boot-log-body">
+            <div id="boot-log-list" class="boot-log-list"></div>
+            <div id="boot-note" class="boot-sticky">FIGYELEM: a tárgyak nem oldják meg, de szép a dobozuk.</div>
+          </div>
+        </div>
+
+        <!-- Center Hero Diorama & Interactive Prop Toy -->
+        <div class="os-win boot-hero-win">
+          <div class="os-win-titlebar accent-bar">
+            <span id="boot-title" class="win-title-text">PILE_OF_LIFE.EXE — KATTINTS A KÉPRE: +DOBOZ!</span>
+            <span class="win-controls"><span class="win-glyph">_</span><span class="win-glyph">□</span><span class="win-glyph">×</span></span>
+          </div>
+          <div class="boot-canvas-wrap">
+            <canvas id="boot-canvas" width="480" height="248"></canvas>
+          </div>
+          <div class="boot-panel">
+            <h1 id="boot-premise" class="boot-premise">nem a munkáját játszod. azt játszod, kinek csinálja.</h1>
+            <p id="boot-sub" class="small-text muted" style="margin:0;"></p>
+            <div class="boot-actions">
+              <button type="button" id="btn-boot-start" class="boot-start-btn">▶ JÁTÉK INDÍTÁSA</button>
+              <div class="flex-row">
+                <button type="button" id="btn-boot-box" class="px-btn">+ DOBOZ (3)</button>
+                <button type="button" id="btn-boot-popup" class="px-btn">[!] POPUP TESZT</button>
+                <button type="button" id="btn-boot-help" class="px-btn">?</button>
+              </div>
             </div>
-            <button type="button" id="btn-boot-start" class="boot-start-btn">SZIMULÁCIÓ INDÍTÁSA</button>
+          </div>
+        </div>
+
+        <!-- Right Panel: Live Palette Picker + Reactive Protagonist Portrait -->
+        <div class="os-win boot-side-win">
+          <div class="os-win-titlebar">
+            <span id="boot-vibe-title" class="win-title-text">STÍLUS.CFG</span>
+            <span class="win-controls"><span class="win-glyph">×</span></span>
+          </div>
+          <div class="os-win-body boot-vibe-body">
+            <div class="boot-portrait-wrap">
+              <canvas id="boot-portrait-canvas" width="112" height="112"></canvas>
+            </div>
+            <div id="boot-vibe-list" class="boot-vibe-list"></div>
           </div>
         </div>
       </div>

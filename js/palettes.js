@@ -6,22 +6,22 @@
     bone_crimson: {
       id: "bone_crimson",
       label: { hu: "WORLD OF HORROR (csont/vér)", en: "WORLD OF HORROR (bone/crimson)" },
-      paper: "#e8dfc5",
-      surface: "#d8ceb2",
+      paper: "#efe5ca",
+      surface: "#dfd2b2",
       mid: "#8c836e",
       ink: "#141214",
-      accent: "#c92a2a",
+      accent: "#c41625",
       accent2: "#3a4b3c"
     },
     vermilion: {
       id: "vermilion",
       label: { hu: "VERMILION OS (meleg retro)", en: "VERMILION OS (warm retro)" },
-      paper: "#e2d7be",
-      surface: "#d4c7aa",
+      paper: "#ebe0c4",
+      surface: "#dcd0b0",
       mid: "#807666",
       ink: "#141418",
-      accent: "#e45424",
-      accent2: "#1b46b0"
+      accent: "#eb4c1e",
+      accent2: "#1b49d4"
     },
     cobalt_crash: {
       id: "cobalt_crash",
@@ -36,17 +36,17 @@
     amber_lcd: {
       id: "amber_lcd",
       label: { hu: "AMBER LCD (borostyán kijelző)", en: "AMBER LCD (marine pocket)" },
-      paper: "#e6861b",
-      surface: "#cf7514",
+      paper: "#f08c18",
+      surface: "#d97a10",
       mid: "#8c4c0a",
       ink: "#140a02",
       accent: "#140a02",
-      accent2: "#f7a948"
+      accent2: "#ffbd59"
     },
     ghostline: {
       id: "ghostline",
       label: { hu: "GHOSTLINE 1-BIT (fekete-fehér)", en: "GHOSTLINE 1-BIT (stipple mac)" },
-      paper: "#f1f0ea",
+      paper: "#f4f3ec",
       surface: "#e2e1da",
       mid: "#7b7b76",
       ink: "#101012",
@@ -77,6 +77,14 @@
 
   POL.PALETTES = PALETTES;
   POL.PALETTE_LIST = ["auto", "bone_crimson", "vermilion", "cobalt_crash", "amber_lcd", "ghostline"];
+  POL.SWATCH_PALETTES = ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline"];
+  POL.SWATCH_LABELS = {
+    vermilion: "VERMILION",
+    bone_crimson: "HORROR",
+    cobalt_crash: "COBALT 95",
+    amber_lcd: "AMBER LCD",
+    ghostline: "GHOSTLINE"
+  };
   POL.paletteMode = "auto";
   POL.activePaletteId = "vermilion";
 

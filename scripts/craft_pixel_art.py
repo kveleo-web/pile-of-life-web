@@ -538,78 +538,117 @@ def make_colleague(idx: int) -> PixGrid:
 
 
 # ============================================================
-# 3. BOOT SCENE (220x118 -> 440x236 exact 2x! Ghostline + box towers)
+# 3. BOOT SCENE (240x124 -> 480x248 exact 2x! Ghostline + box towers + stage)
 # ============================================================
 def make_boot() -> PixGrid:
-    g = PixGrid(220, 118, K)
-    # Soft faint Bayer band near horizon
-    for y in range(42, 74):
-        lvl = int((y - 42) * 5 / 32)
-        g.rect(0, y, 220, 1, bayer(P, K, lvl))
-    # Crisp stars (open dark upper-left kept quiet for plaque!)
-    for i in range(40):
-        sx = int(_hash(i * 4.3) * 214)
-        sy = int(_hash(i * 9.7) * 52)
-        g.px(sx, sy, P if i % 6 != 0 else A)
+    g = PixGrid(240, 124, K)
+    # Atmospheric Bayer horizon glow (quiet dark upper-left reserved for 3D title!)
+    for y in range(44, 86):
+        lvl = int((y - 44) * 6 / 42)
+        g.rect(0, y, 240, 1, bayer(P, K, lvl))
+    # Scattered crisp stars (skip very top-left logo zone slightly sparse)
+    for i in range(48):
+        sx = int(_hash(i * 4.3) * 234)
+        sy = int(_hash(i * 9.7) * 58)
+        if sx < 138 and sy < 34 and i % 3 != 0:
+            continue
+        g.px(sx, sy, P if i % 5 != 0 else A)
 
-    # Leaning surreal cardboard-box towers + office skyline on right horizon
+    # Crisp crescent moon upper-right
+    g.disc(212, 18, 8.2, P)
+    g.disc(216, 15, 7.0, K)
+    g.px(204, 12, A)
+    g.px(222, 26, P)
+
+    # Leaning surreal cardboard-box skyline & office towers across mid-right (x 96..236)
     towers = [
-        (106, 48, 18, 26), (126, 26, 22, 48), (150, 14, 24, 60),
-        (176, 32, 20, 42), (198, 44, 18, 30), (88, 56, 14, 18),
+        (92, 60, 14, 24), (108, 48, 18, 36), (128, 30, 22, 54),
+        (152, 18, 24, 66), (178, 36, 20, 48), (200, 44, 18, 40), (220, 54, 16, 30),
     ]
     for i, (tx, ty, tw, th) in enumerate(towers):
         g.rect(tx, ty, tw, th, bayer(P, K, 4 + (i % 3) * 2))
         g.rect_border(tx, ty, tw, th, K)
-        # Box tape flaps & red seal pixels
-        if i in (1, 2, 3):
+        if i in (2, 3, 4):
             for by in range(ty + 12, ty + th, 14):
                 g.line(tx, by, tx + tw, by, K)
-            g.rect(tx + tw // 2 - 1, ty + 2, 3, 4, A)
+            g.rect(tx + tw // 2 - 1, ty + 2, 3, 5, A)
+            g.line(tx + 3, ty + 4, tx + tw - 4, ty + 4, P)
         else:
             for wy in range(ty + 4, ty + th - 4, 4):
                 for wx in range(tx + 3, tx + tw - 3, 4):
-                    if _hash(wx * 7 + wy) > 0.45:
-                        g.px(wx, wy, A if _hash(wx + wy * 3) > 0.72 else P)
+                    if _hash(wx * 7 + wy) > 0.42:
+                        g.px(wx, wy, A if _hash(wx + wy * 3) > 0.68 else P)
 
     # Utility poles & sagging catenary wires
-    g.line(18, 48, 18, 92, P)
-    g.line(12, 52, 24, 52, P)
-    g.line(206, 16, 206, 98, P)
-    g.line(196, 22, 214, 22, P)
-    g.sag(0, 18, 44, 8, P)
-    g.sag(18, 206, 24, 28, P)
-    g.sag(18, 206, 30, 32, chk(P, K))
+    g.line(18, 48, 18, 94, P)
+    g.line(11, 52, 25, 52, P)
+    g.line(226, 26, 226, 98, P)
+    g.line(218, 32, 234, 32, P)
+    g.sag(0, 18, 45, 7, P)
+    g.sag(18, 226, 30, 24, P)
+    g.sag(18, 226, 36, 29, chk(P, K))
 
-    # Bright receding stippled road
-    g.poly([(0, 117), (104, 74), (154, 74), (219, 117)], bayer(P, K, 11))
-    g.line(0, 114, 106, 74, K)
-    g.line(219, 114, 152, 74, K)
-    # Dashed road centerline
-    for s in range(0, 5):
-        t0, t1 = s * 0.2, s * 0.2 + 0.1
-        g.line(129 - t0 * 24, 75 + t0 * 42, 129 - t1 * 24, 75 + t1 * 42, P)
-    # Simple roadside grass blades & guardrails
-    g.rect(0, 74, 104, 44, bayer(K, P, 13))
-    g.line(0, 88, 92, 76, P)
-    g.line(0, 92, 92, 78, chk(P, K))
-    g.rect(154, 74, 66, 44, bayer(K, P, 13))
-    g.line(166, 76, 219, 90, P)
+    # Floor horizon & stippled ground
+    g.rect(0, 84, 240, 40, bayer(K, P, 13))
+    g.line(0, 84, 239, 84, P)
 
-    # Lone bob-cut figure casting long diagonal shadow!
-    fx, fy = 148, 72
-    g.poly([(fx - 38, 113), (fx - 26, 113), (fx + 4, 98), (fx - 2, 96)], chk(K, P))
-    g.disc(fx, fy, 4.2, K)
-    g.rect(fx - 3, fy + 4, 6, 2, A)  # red scarf
-    g.poly([(fx - 5, fy + 6), (fx + 5, fy + 6), (fx + 7, fy + 22), (fx - 7, fy + 22)], K)
-    g.rect(fx - 3, fy + 8, 6, 8, bayer(A, K, 9))  # backpack
-    g.line(fx - 2, fy + 22, fx - 2, fy + 30, K)
-    g.line(fx + 2, fy + 22, fx + 2, fy + 30, K)
+    # Receding lit footpath to center
+    g.poly([(46, 123), (96, 84), (138, 84), (156, 123)], bayer(P, K, 10))
+    g.line(46, 122, 96, 84, K)
+    g.line(156, 122, 138, 84, K)
+
+    # Clean warm stage platform on right for live interactive prop tower (x 132..238, y 94..123)
+    g.poly([(136, 94), (236, 94), (239, 123), (128, 123)], bayer(P, K, 12))
+    g.line(136, 94, 236, 94, P)
+    g.line(136, 95, 236, 95, K)
+    g.line(128, 118, 239, 118, K)
+    # Stage footlight bulbs
+    for fx in range(140, 236, 16):
+        g.rect(fx, 119, 3, 2, A)
+
+    # Cozy glowing CRT desk silhouette far-left foreground (x 6..48, y 82..123)
+    g.rect(4, 108, 46, 16, K)
+    g.line(4, 108, 50, 108, P)
+    g.poly([(10, 86), (14, 82), (38, 82), (42, 86), (42, 105), (10, 105)], P)
+    g.poly_stroke([(10, 86), (14, 82), (38, 82), (42, 86), (42, 105), (10, 105)], K)
+    g.rect(14, 86, 24, 15, K)
+    g.line(16, 90, 24, 90, A)
+    g.px(38, 102, A)
+    g.rect(16, 105, 20, 3, chk(K, P))
+    # Tiny steaming mug beside CRT
+    g.rect(44, 100, 6, 8, P)
+    g.rect_border(44, 100, 6, 8, K)
+    g.rect(45, 103, 4, 2, A)
+
+    # Standing bob-cut headphone protagonist gazing right at the growing prop tower!
+    fx, fy = 112, 74
+    # Long cast shadow
+    g.poly([(fx - 26, 118), (fx - 12, 118), (fx + 4, 111), (fx - 4, 109)], chk(K, P))
+    # Bob hair & head
+    g.disc(fx, fy, 5.2, K)
+    g.ell(fx + 2, fy + 1, 2.2, 3.0, P)  # partial side profile looking right
+    # Pixel headphones!
+    g.rect(fx - 3, fy - 2, 3, 4, A)
+    g.line(fx - 2, fy - 4, fx + 1, fy - 5, A)
+    # Red scarf + fluttering tail
+    g.rect(fx - 4, fy + 5, 8, 2, A)
+    g.line(fx - 4, fy + 6, fx - 10, fy + 9, A)
+    g.line(fx - 5, fy + 7, fx - 11, fy + 10, A)
+    # Coat & tote/backpack
+    g.poly([(fx - 5, fy + 7), (fx + 5, fy + 7), (fx + 8, fy + 26), (fx - 7, fy + 26)], K)
+    g.rect(fx - 7, fy + 10, 5, 10, bayer(A, K, 10))
+    # Legs & boots
+    g.line(fx - 2, fy + 26, fx - 3, fy + 38, K, thick=2)
+    g.line(fx + 3, fy + 26, fx + 4, fy + 38, K, thick=2)
+    g.rect(fx - 4, fy + 37, 4, 2, A)
+    g.rect(fx + 3, fy + 37, 4, 2, A)
     return g
 
 
 # ============================================================
 # 4. DESK BACKGROUND (220x118 -> 440x236 exact 2x!)
-# Left half: blinds, skyline, curved CRT, keyboard, mug. Right: open!
+# Left: window, skyline, CRT, keyboard, mug. Upper wall: pinboard, clock, light rig.
+# Right desk half stays clean and open for the living heap!
 # ============================================================
 def make_desk_bg() -> PixGrid:
     g = PixGrid(220, 118, P)
@@ -621,6 +660,9 @@ def make_desk_bg() -> PixGrid:
     g.rect(0, 83, 220, 26, P)
     g.line(0, 109, 219, 109, K)
     g.rect(0, 110, 220, 8, chk(K, P))
+    # Subtle angled sunlight blind stripes below window corner
+    for sy in (86, 92, 98):
+        g.line(6, sy, 48 - (sy - 86), sy, bayer(P, K, 13))
     for lx, ly, ll in [(8, 92, 24), (56, 98, 30), (120, 90, 28), (156, 102, 34), (178, 94, 22)]:
         g.line(lx, ly, lx + ll, ly, chk(K, P))
 
@@ -642,13 +684,48 @@ def make_desk_bg() -> PixGrid:
     g.rect(4, 62, 76, 4, P)
     g.rect_border(4, 62, 76, 4, K)
 
-    # Small pinned sticky note on wall
-    g.rect(86, 28, 13, 12, P)
-    g.rect_border(86, 28, 13, 12, K)
-    g.px(92, 28, A)
-    g.px(92, 29, A)
-    g.line(89, 33, 95, 33, K)
-    g.line(89, 36, 93, 36, A)
+    # Charming Wall Pinboard (x 84..148, y 8..38)
+    g.rect(84, 8, 64, 30, chk(K, P))
+    g.rect_border(84, 8, 64, 30, K)
+    g.rect_border(85, 9, 62, 28, P)
+    # Note 1 (left)
+    g.rect(89, 13, 15, 16, P)
+    g.rect_border(89, 13, 15, 16, K)
+    g.px(96, 13, A)
+    g.line(92, 18, 100, 18, K)
+    g.line(92, 21, 98, 21, A)
+    g.line(92, 24, 99, 24, K)
+    # Note 2 (bottom center small sticky)
+    g.rect(109, 20, 14, 13, P)
+    g.rect_border(109, 20, 14, 13, K)
+    g.px(116, 20, A)
+    g.line(112, 25, 119, 25, K)
+    g.line(112, 28, 117, 28, K)
+    # Note 3 (right taped photo card)
+    g.rect(128, 12, 15, 17, P)
+    g.rect_border(128, 12, 15, 17, K)
+    g.rect(133, 10, 5, 3, A)
+    g.rect(131, 15, 9, 8, chk(K, P))
+    g.px(135, 18, A)
+    # Tiny red yarn connecting pins!
+    g.line(96, 14, 116, 21, A)
+    g.line(116, 21, 135, 13, A)
+
+    # Round Pixel Wall Clock (cx=164, cy=20, r=8; animated hands in drawDesk!)
+    g.disc(164, 20, 8.2, K)
+    g.disc(164, 20, 6.8, P)
+    g.px(164, 14, A)  # 12 o'clock tick
+    g.px(170, 20, K)
+    g.px(164, 26, K)
+    g.px(158, 20, K)
+    g.px(164, 20, K)
+
+    # Ceiling Stage-Spotlight Fixture/Hood above pile zone (x 176..202, y 0..10)
+    g.line(189, 0, 189, 4, K, thick=2)
+    g.poly([(180, 3), (198, 3), (202, 9), (176, 9)], K)
+    g.line(178, 9, 200, 9, P)
+    g.rect(185, 5, 4, 2, A)  # indicator LED
+    g.px(189, 9, A)
 
     # Curved vintage CRT monitor (left desk)
     g.poly([(16, 46), (22, 40), (58, 40), (62, 46), (62, 78), (56, 84), (22, 84), (16, 78)], P)

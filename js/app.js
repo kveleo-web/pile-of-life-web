@@ -8,6 +8,26 @@
   var accumDraw = 0;
   var crtOn = true;
 
+  var BOOT_PROP_POOL = [
+    "carton", "boots", "perfume", "greentop", "ringlight", "book",
+    "plush", "swan", "scarf", "keyboard", "bag", "lamp", "postit",
+    "coffee_lid", "labelmaker"
+  ];
+  var BOOT_DROP_QUIPS_HU = ["HÁTHA!", "AKCIÓS VOLT", "JÓL ÁLL", "MAJD HOLNAP", "SZÉP DOBOZ", "ÉSZREVESZI?", "CSAK EGYET!"];
+  var BOOT_DROP_QUIPS_EN = ["IN CASE!", "ON SALE", "FITS ME", "TOMORROW", "NICE BOX", "NOTICED?", "JUST ONE!"];
+
+  var bootState = {
+    pile: [
+      { kind: "carton", dropY: 0 },
+      { kind: "book", dropY: 0 },
+      { kind: "postit", dropY: 0 }
+    ],
+    quip: "",
+    quipTimer: 0,
+    hoverStart: false,
+    logShown: 1
+  };
+
   function moodWord(st) {
     if (st.greyGap) return POL.t("moodGrey");
     if (st.tier >= 4) return POL.t("moodCalm");
@@ -25,6 +45,109 @@
       case "labyrinth": return POL.t("winSceneLabyrinth");
       case "ending": return POL.t("winSceneEnding");
       default: return POL.t("winScene");
+    }
+  }
+
+  function activeAppLabel(st) {
+    switch (st.view) {
+      case "ping": return POL.t("hubPing");
+      case "postbox": return POL.t("hubPostbox");
+      case "meeting": return POL.t("hubMeeting");
+      case "daydream": return POL.t("winSceneDaydream");
+      case "browser": return POL.t("hubBrowser");
+      case "hobby": return POL.t("hubHobby");
+      case "home": return POL.t("hubHome");
+      case "heap": return POL.t("hubHeap");
+      case "stay": return POL.t("stayTitle");
+      case "labyrinth": return POL.t("winSceneLabyrinth");
+      case "repack": return POL.t("repackTitle");
+      case "summary": return POL.t("summaryTitle", { day: st.day });
+      default: return POL.t("winAppHub");
+    }
+  }
+
+  function dropBootProp() {
+    POL.Audio.play("buy");
+    if (bootState.pile.length >= 12) {
+      bootState.pile = [
+        { kind: "carton", dropY: 34 },
+        { kind: "plush", dropY: 48 }
+      ];
+      bootState.quip = POL.lang === "en" ? "WHOOPS! AGAIN!" : "UPSZ! ÚJRA!";
+      bootState.quipTimer = 2.4;
+      POL.Audio.play("blow");
+    } else {
+      var kind = BOOT_PROP_POOL[(bootState.pile.length * 5 + animTick) % BOOT_PROP_POOL.length];
+      bootState.pile.push({ kind: kind, dropY: 46 });
+      var list = POL.lang === "en" ? BOOT_DROP_QUIPS_EN : BOOT_DROP_QUIPS_HU;
+      bootState.quip = list[(bootState.pile.length + animTick) % list.length];
+      bootState.quipTimer = 2.2;
+    }
+    var boxBtn = document.getElementById("btn-boot-box");
+    if (boxBtn) boxBtn.textContent = POL.t("bootAddBox", { n: bootState.pile.length });
+    drawCanvases();
+  }
+
+  function updateBootUI() {
+    var titleEl = document.getElementById("boot-title");
+    if (titleEl) titleEl.textContent = POL.t("bootWinTitle");
+    var logTitle = document.getElementById("boot-log-title");
+    if (logTitle) logTitle.textContent = POL.t("bootLogTitle");
+    var vibeTitle = document.getElementById("boot-vibe-title");
+    if (vibeTitle) vibeTitle.textContent = POL.t("bootVibeTitle");
+    var modeTag = document.getElementById("boot-mode-tag");
+    if (modeTag) modeTag.textContent = POL.t("bootModeTag");
+
+    document.getElementById("boot-premise").textContent = POL.t("bootPremise");
+    document.getElementById("boot-sub").textContent = POL.t("bootSub");
+    document.getElementById("btn-boot-start").textContent = (state && state.started) ? POL.t("bootResume") : POL.t("bootStart");
+    document.getElementById("boot-lang-hu").classList.toggle("active", POL.lang === "hu");
+    document.getElementById("boot-lang-en").classList.toggle("active", POL.lang === "en");
+
+    var bootAud = document.getElementById("boot-btn-audio");
+    if (bootAud) bootAud.textContent = POL.Audio.isEnabled() ? POL.t("menuAudioOn") : POL.t("menuAudioOff");
+    var bootCrt = document.getElementById("boot-btn-crt");
+    if (bootCrt) bootCrt.textContent = crtOn ? POL.t("menuCrtOn") : POL.t("menuCrtOff");
+
+    var boxBtn = document.getElementById("btn-boot-box");
+    if (boxBtn) boxBtn.textContent = POL.t("bootAddBox", { n: bootState.pile.length });
+    var popBtn = document.getElementById("btn-boot-popup");
+    if (popBtn) popBtn.textContent = POL.t("bootDemoPopup");
+    var noteEl = document.getElementById("boot-note");
+    if (noteEl) noteEl.textContent = POL.t("bootNote");
+
+    // Staggered boot check log
+    var logList = document.getElementById("boot-log-list");
+    if (logList) {
+      var keys = ["bootLog1", "bootLog2", "bootLog3", "bootLog4", "bootLog5"];
+      var shown = Math.min(keys.length, Math.max(1, bootState.logShown));
+      logList.innerHTML = keys.slice(0, shown).map(function (k, idx) {
+        var warn = idx === 4 ? " warn" : "";
+        return '<div class="boot-log-line' + warn + '">' + POL.UI.esc(POL.t(k)) + '</div>';
+      }).join("");
+    }
+
+    // Live STÍLUS.CFG palette selector
+    var vibeList = document.getElementById("boot-vibe-list");
+    if (vibeList) {
+      var swatches = POL.SWATCH_PALETTES || ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline"];
+      var rows = swatches.map(function (id) {
+        var p = POL.PALETTES[id];
+        var active = (POL.paletteMode === id || (POL.paletteMode === "auto" && POL.activePaletteId === id)) ? " active" : "";
+        var chipBg = id === "amber_lcd" ? p.paper : (id === "ghostline" ? "linear-gradient(135deg,#f4f3ec 50%,#101012 50%)" : p.accent);
+        return '<button type="button" class="vibe-btn' + active + '" data-palette-pick="' + id + '">' +
+          '<span>' + POL.UI.esc(POL.SWATCH_LABELS[id] || id) + '</span>' +
+          '<span class="vibe-chip" style="background:' + chipBg + ';border-color:' + p.ink + ';"></span>' +
+        '</button>';
+      });
+      var autoAct = POL.paletteMode === "auto" ? " active" : "";
+      rows.push(
+        '<button type="button" class="vibe-btn' + autoAct + '" data-palette-pick="auto">' +
+          '<span>' + POL.UI.esc(POL.t("bootAutoLabel")) + '</span>' +
+          '<span class="vibe-chip" style="background:linear-gradient(135deg,#eb4c1e 50%,#0e2cf0 50%);"></span>' +
+        '</button>'
+      );
+      vibeList.innerHTML = rows.join("");
     }
   }
 
@@ -55,12 +178,7 @@
       '<button type="button" class="menu-dropdown-item" data-demo="end-enough">' + POL.UI.esc(POL.t("demoEndEnough")) + '</button>' +
       '<button type="button" class="menu-dropdown-item" data-demo="reset">' + POL.UI.esc(POL.t("demoReset")) + '</button>';
 
-    document.getElementById("boot-title").textContent = POL.t("bootTitle");
-    document.getElementById("boot-premise").textContent = POL.t("bootPremise");
-    document.getElementById("boot-sub").textContent = POL.t("bootSub");
-    document.getElementById("btn-boot-start").textContent = POL.t("bootStart");
-    document.getElementById("boot-lang-hu").classList.toggle("active", POL.lang === "hu");
-    document.getElementById("boot-lang-en").classList.toggle("active", POL.lang === "en");
+    updateBootUI();
   }
 
   function renderUI() {
@@ -70,17 +188,33 @@
 
     document.getElementById("menubar-clock").textContent = POL.t("dayFmt", { day: state.day, clock: state.clockStr });
     document.getElementById("win-scene-title").textContent = sceneTitle(state);
-    document.getElementById("win-app-title").textContent = POL.t("winAppHub");
+    document.getElementById("win-app-title").textContent = activeAppLabel(state);
     document.getElementById("win-portrait-title").textContent = POL.t("winPortrait");
     document.getElementById("win-status-title").textContent = POL.t("winStatus");
     document.getElementById("win-heap-title").textContent = POL.t("winHeap", { n: state.pile.length });
     document.getElementById("win-log-title").textContent = POL.t("winLog");
+
+    // Left rail widgets
+    var wDesk = document.getElementById("win-desktop-title");
+    if (wDesk) wDesk.textContent = POL.t("winDesktop");
+    var wDoss = document.getElementById("win-dossier-title");
+    if (wDoss) wDoss.textContent = state.crush ? POL.t("winDossier") : POL.t("winMemo");
+    var wCal = document.getElementById("win-cal-title");
+    if (wCal) wCal.textContent = POL.t("winCalendar");
+    var dIcons = document.getElementById("desktop-icons");
+    if (dIcons) dIcons.innerHTML = POL.UI.renderDesktopIcons(state);
+    var dBox = document.getElementById("dossier-box");
+    if (dBox) dBox.innerHTML = POL.UI.renderDossier(state);
+    var cGrid = document.getElementById("calendar-grid");
+    if (cGrid) cGrid.innerHTML = POL.UI.renderCalendar(state);
 
     // Scene caption bar
     var pillMood = document.getElementById("pill-mood");
     pillMood.textContent = moodWord(state);
     pillMood.className = "scene-pill" + (state.tier <= 1 ? " hot" : (state.greyGap ? " dim" : ""));
     document.getElementById("scene-pal-label").textContent = palId.toUpperCase().replace("_", " ");
+    var hintEl = document.getElementById("scene-hot-hint");
+    if (hintEl) hintEl.textContent = state.sceneMode === "desk" ? POL.t("sceneHotHint") : "";
     document.getElementById("scene-cash-label").textContent = "€" + Math.round(state.cash);
 
     // Toast
@@ -101,7 +235,9 @@
     document.getElementById("lbl-stat-fire").textContent = POL.t("statFire");
     var heat = state.crush ? Math.round(state.crush.heat) : 0;
     document.getElementById("val-stat-fire").textContent = heat + "/10";
-    document.getElementById("bar-stat-fire").style.width = (heat * 10) + "%";
+    var fireBar = document.getElementById("bar-stat-fire");
+    fireBar.style.width = (heat * 10) + "%";
+    fireBar.classList.toggle("hot-pulse", heat >= 7);
 
     document.getElementById("lbl-stat-money").textContent = POL.t("statMoney");
     document.getElementById("val-stat-money").textContent = "€" + Math.round(state.cash);
@@ -122,6 +258,21 @@
       var txt = entry.raw ? POL.pickText(entry.raw, entry.vars) : entry.text;
       return '<div class="log-line"><span class="log-time">[' + POL.UI.esc(entry.t) + ']</span><span class="log-text ' + POL.UI.esc(entry.kind) + '">' + POL.UI.esc(txt) + '</span></div>';
     }).join("");
+
+    // Bottom Taskbar
+    var tStart = document.getElementById("lbl-taskbar-start");
+    if (tStart) tStart.textContent = POL.t("taskStart");
+    var tPopup = document.getElementById("lbl-taskbar-popup");
+    if (tPopup) tPopup.textContent = POL.t("taskPopup");
+    var tApp = document.getElementById("taskbar-active-app");
+    if (tApp) tApp.textContent = activeAppLabel(state);
+    var tTicker = document.getElementById("taskbar-ticker");
+    if (tTicker) {
+      var latest = state.log.length ? (state.log[0].raw ? POL.pickText(state.log[0].raw, state.log[0].vars) : state.log[0].text) : "PILE_OF_LIFE.OS v1.4";
+      tTicker.textContent = POL.Audio.getTrackName(state) + " · " + latest;
+    }
+    var tSw = document.getElementById("taskbar-swatches");
+    if (tSw) tSw.innerHTML = POL.UI.renderTaskbarSwatches();
 
     // Ending overlay
     var endOv = document.getElementById("ending-overlay");
@@ -149,7 +300,14 @@
       if (bc) {
         var bctx = bc.getContext("2d");
         bctx.imageSmoothingEnabled = false;
-        POL.PixelArt.drawBoot(bctx, bc.width, bc.height, POL.PALETTES.ghostline, animTick);
+        POL.PixelArt.drawBoot(bctx, bc.width, bc.height, pal, animTick, bootState);
+      }
+      var bpc = document.getElementById("boot-portrait-canvas");
+      if (bpc && POL.PixelArt.drawBootPortrait) {
+        var bpctx = bpc.getContext("2d");
+        bpctx.imageSmoothingEnabled = false;
+        var bMode = bootState.hoverStart ? "crush" : (bootState.pile.length >= 8 ? "wired" : "calm");
+        POL.PixelArt.drawBootPortrait(bpctx, bpc.width, bpc.height, pal, bMode, animTick);
       }
     }
 
@@ -171,6 +329,18 @@
       var pctx = pc.getContext("2d");
       pctx.imageSmoothingEnabled = false;
       POL.PixelArt.drawPortrait(pctx, pc.width, pc.height, pal, state, animTick);
+    }
+
+    var cc = document.getElementById("crush-canvas");
+    if (cc && state.crush && POL.PixelArt.drawColleagueBust) {
+      var cctx = cc.getContext("2d");
+      cctx.imageSmoothingEnabled = false;
+      var colIdx = 0;
+      var colList = (POL.DATA && POL.DATA.crushes) || [];
+      for (var ci = 0; ci < colList.length; ci++) {
+        if (colList[ci].name === state.crush.name) { colIdx = ci % 6; break; }
+      }
+      POL.PixelArt.drawColleagueBust(cctx, cc.width, cc.height, pal, colIdx, state.crush.heat, animTick);
     }
 
     if (state.ending) {
@@ -322,10 +492,28 @@
       if (prevToast !== !!state.toast) renderUI();
     }
 
+    // Boot screen drop physics & staggered BOOT_CHECK.LOG
+    var bootOv = document.getElementById("boot-overlay");
+    if (bootOv && !bootOv.classList.contains("hidden")) {
+      if (bootState.quipTimer > 0) {
+        bootState.quipTimer -= dt;
+        if (bootState.quipTimer <= 0) bootState.quip = "";
+      }
+      for (var bi = 0; bi < bootState.pile.length; bi++) {
+        if (bootState.pile[bi].dropY > 0) {
+          bootState.pile[bi].dropY = Math.max(0, bootState.pile[bi].dropY - dt * 160);
+        }
+      }
+    }
+
     // Authentic ~10-12fps pixel animation cadence
     if (accumDraw >= 0.085) {
       accumDraw = 0;
       animTick++;
+      if (bootOv && !bootOv.classList.contains("hidden") && bootState.logShown < 5 && animTick % 4 === 0) {
+        bootState.logShown++;
+        updateBootUI();
+      }
       drawCanvases();
       if (state && state.view === "browser" && state.browserTab === "cartgrave" && animTick % 12 === 0) {
         renderUI();
@@ -406,6 +594,39 @@
       renderUI();
     });
 
+    // Bottom taskbar controls
+    document.getElementById("btn-taskbar-start").addEventListener("click", function () {
+      POL.Audio.play("click");
+      bootState.logShown = 5;
+      document.getElementById("boot-overlay").classList.remove("hidden");
+      renderUI();
+    });
+
+    document.getElementById("btn-taskbar-popup").addEventListener("click", function () {
+      POL.UI.spawnPopupCascade();
+    });
+
+    // Clickable desk hotspots on main scene canvas
+    document.getElementById("scene-canvas").addEventListener("click", function (ev) {
+      if (state.sceneMode !== "desk") return;
+      var rect = ev.currentTarget.getBoundingClientRect();
+      var cx = (ev.clientX - rect.left) * (440 / Math.max(1, rect.width));
+      POL.Audio.play("click");
+      if (cx < 170) {
+        if (state.pendingPing) state.openPing();
+        else if (state.pendingMeeting) state.startMeeting();
+        else if (state.pendingMail) state.openPostbox();
+        else { state.view = "browser"; renderUI(); }
+      } else if (cx < 250) {
+        state.view = "home";
+        renderUI();
+      } else {
+        state.view = "heap";
+        renderUI();
+      }
+    });
+
+    // Start Screen controls
     document.getElementById("boot-lang-hu").addEventListener("click", function () {
       POL.lang = "hu";
       renderUI();
@@ -416,11 +637,42 @@
       renderUI();
     });
 
-    document.getElementById("btn-boot-start").addEventListener("click", function () {
+    document.getElementById("boot-btn-audio").addEventListener("click", function () {
+      POL.Audio.toggle(function () { return state; });
+      renderUI();
+    });
+
+    document.getElementById("boot-btn-crt").addEventListener("click", function () {
+      crtOn = !crtOn;
+      document.getElementById("os-shell").classList.toggle("crt-on", crtOn);
+      renderUI();
+    });
+
+    document.getElementById("boot-canvas").addEventListener("click", dropBootProp);
+    document.getElementById("btn-boot-box").addEventListener("click", dropBootProp);
+    document.getElementById("btn-boot-popup").addEventListener("click", function () {
+      POL.UI.spawnPopupCascade();
+    });
+    document.getElementById("btn-boot-help").addEventListener("click", function () {
+      document.getElementById("help-title").textContent = POL.t("helpTitle");
+      document.getElementById("help-body").textContent = POL.t("helpBody");
+      document.getElementById("help-overlay").classList.remove("hidden");
+    });
+
+    var startBtn = document.getElementById("btn-boot-start");
+    startBtn.addEventListener("mouseenter", function () { bootState.hoverStart = true; drawCanvases(); });
+    startBtn.addEventListener("mouseleave", function () { bootState.hoverStart = false; drawCanvases(); });
+    startBtn.addEventListener("click", function () {
+      POL.UI.clearPopups();
       document.getElementById("boot-overlay").classList.add("hidden");
-      POL.Audio.startAmbient(function () { return state; });
-      POL.Audio.play("ping");
-      state.startRun();
+      if (!state.started) {
+        POL.Audio.startAmbient(function () { return state; });
+        POL.Audio.play("ping");
+        state.startRun();
+      } else {
+        POL.Audio.play("click");
+        renderUI();
+      }
     });
 
     document.getElementById("os-toast").addEventListener("click", function () {

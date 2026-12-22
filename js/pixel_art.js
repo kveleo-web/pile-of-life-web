@@ -348,39 +348,144 @@
   }
 
   // ============================================================
-  // BOOT SCENE (Ghostline 1-bit + Vermilion box-skyline art)
+  // BOOT SCENE (480x248 live-palette interactive diorama!)
   // ============================================================
-  function drawBoot(ctx, w, h, pal, tick) {
-    var ink = pal.ink, paper = pal.paper, acc = pal.accent;
+  var BOOT_QUIPS_HU = ["HÁTHA...", "LEGENDA", "AKCIÓS VOLT", "THX!", "18:00?", "ÉSZREVESZI"];
+  var BOOT_QUIPS_EN = ["IN CASE...", "LEGEND", "ON SALE", "THX!", "18:00?", "NOTICED"];
+
+  function drawBoot(ctx, w, h, pal, tick, bootState) {
+    var ink = pal.ink, paper = pal.paper, surf = pal.surface || paper, acc = pal.accent;
+    var accLit = (acc === ink) ? paper : acc;
+    var bs = bootState || {};
+
     if (!drawArt(ctx, "boot", 0, 0, w, h, pal)) {
       px(ctx, 0, 0, w, h, ink);
     }
 
-    // Subtle twinkling stars over the open upper-left sky
-    for (var s = 0; s < 18; s++) {
-      var sx = (hash(s * 5.7) * 240) | 0;
-      var sy = (hash(s * 9.1) * 76) | 0;
+    // Drifting minimalist pixel clouds across mid-sky
+    for (var cl = 0; cl < 2; cl++) {
+      var cx = ((cl * 260 + (tick >> 1)) % (w + 90)) - 60;
+      var cy = cl === 0 ? 116 : 92;
+      px(ctx, cx, cy, 34, 4, paper);
+      px(ctx, cx + 6, cy - 4, 20, 4, paper);
+    }
+
+    // Subtle twinkling stars in upper sky
+    for (var s = 0; s < 22; s++) {
+      var sx = (hash(s * 5.7) * (w - 20)) | 0;
+      var sy = (hash(s * 9.1) * 90) | 0;
       if ((s + (tick >> 2)) % 6 === 0) {
-        px(ctx, sx, sy, 2, 2, paper);
+        px(ctx, sx, sy, 2, 2, s % 4 === 0 ? accLit : paper);
       }
     }
 
-    // Crisp compact title plaque in open upper-left space
-    box(ctx, 16, 22, 246, 60, ink, paper);
-    px(ctx, 20, 26, 238, 2, acc);
-    drawPixelText(ctx, "PILE OF LIFE", 30, 36, paper, 3);
-    drawPixelText(ctx, POL.lang === "en" ? "BURNOUT · HOARDING · LIMERENCE" : "KIÉGÉS · HALMOZÁS · LIMERENCIA", 30, 65, acc === ink ? paper : acc, 1);
+    // Blinking prompt on cozy far-left CRT desk silhouette (2x coords: x 28..76, y 172..202)
+    if (tick % 10 < 5) {
+      drawPixelText(ctx, ">_", 32, 184, paper, 1);
+    } else {
+      px(ctx, 32, 192, 18, 2, accLit);
+    }
 
-    // Subtle compact terminal hint bottom-left
-    box(ctx, 18, 96, 114, 64, ink, paper);
-    drawPixelText(ctx, "SYSTEM.OS v1.4", 26, 104, paper, 1);
-    drawPixelText(ctx, "> DAY 01..14", 26, 118, paper, 1);
-    drawPixelText(ctx, "> 1 MONITOR", 26, 130, paper, 1);
-    drawPixelText(ctx, "> 1 HEAP", 26, 142, acc === ink ? paper : acc, 1);
+    // Subtle rising steam above left mug
+    var mstY = 194 - (tick % 12);
+    px(ctx, 92 + ((tick >> 2) & 1), mstY, 2, 4, paper);
+
+    // Sweeping spotlight cone over the right stage platform
+    var spotTipX = 360 + ((Math.sin(tick * 0.08) * 26) | 0);
+    for (var ly = 0; ly < 236; ly += 2) {
+      var fr = ly / 236;
+      var cxL = 374 + (spotTipX - 374) * fr;
+      var hw = 10 + 72 * fr;
+      if ((ly & 3) === 0) {
+        ditherRect(ctx, (cxL - hw) | 0, ly, (hw * 2) | 0, 1, paper, surf, 1);
+      }
+      px(ctx, (cxL - hw) | 0, ly, 1, 1, accLit);
+      px(ctx, (cxL + hw) | 0, ly, 1, 1, accLit);
+    }
+
+    // Interactive living prop tower on the right stage floor (x 278..452, base y=232)
+    var pile = bs.pile || [];
+    var wobble = pile.length >= 7 ? Math.round(Math.sin(tick * 0.35) * Math.min(3, (pile.length - 6))) : 0;
+    var slots = [308, 356, 404];
+    var colH = [0, 0, 0];
+    var topPos = null;
+    for (var pi = 0; pi < pile.length; pi++) {
+      var item = pile[pi];
+      var kind = typeof item === "string" ? item : item.kind;
+      var sKey = ITEM_MAP[kind] || "sp_carton";
+      var dims = ITEM_DIMS[sKey] || [44, 42];
+      var best = pi % slots.length;
+      for (var tc = 0; tc < slots.length; tc++) {
+        if (colH[tc] + 20 < colH[best]) best = tc;
+      }
+      var jitter = ((hash(pi * 23.1) * 14) | 0) - 7;
+      var dropY = (typeof item === "object" && item.dropY) ? (item.dropY | 0) : 0;
+      var tierFactor = Math.max(0, (colH[best] / 36));
+      var ix = (slots[best] - (dims[0] >> 1) + jitter + ((wobble * tierFactor) | 0)) | 0;
+      var iy = Math.max(40, 232 - colH[best] - dims[1] - dropY);
+      drawItemSprite(ctx, kind, ix, iy, pal, {});
+      if (pi === pile.length - 1 || !topPos || iy < topPos.y) {
+        topPos = { x: ix + (dims[0] >> 1), y: iy };
+      }
+      colH[best] += Math.max(20, dims[1] - 12);
+    }
+
+    // Playful comic speech bubble above tower or protagonist
+    var quips = POL.lang === "en" ? BOOT_QUIPS_EN : BOOT_QUIPS_HU;
+    var activeQuip = bs.quip || ((tick % 56 < 28) ? quips[((tick / 56) | 0) % quips.length] : "");
+    if (activeQuip) {
+      var bw = Math.max(54, activeQuip.length * 6 + 14);
+      var bxQ = bs.quip && topPos
+        ? Math.max(200, Math.min(w - bw - 8, topPos.x - (bw >> 1)))
+        : 184;
+      var byQ = bs.quip && topPos
+        ? Math.max(82, topPos.y - 22)
+        : 112;
+      box(ctx, bxQ, byQ, bw, 17, paper, ink);
+      px(ctx, bxQ + 1, byQ + 1, 3, 15, acc);
+      px(ctx, bxQ + (bw >> 1), byQ + 17, 4, 4, ink);
+      drawPixelText(ctx, activeQuip, bxQ + (bw >> 1) + 2, byQ + 5, ink, 1, "center");
+    }
+
+    // Chunky 3D Playful Title Logo ("PILE OF LIFE") in open upper-left sky!
+    var titleTxt = "PILE OF LIFE";
+    var baseX = 24;
+    var baseY = 23;
+    var tScale = 3;
+    var stepW = 6 * tScale;
+    // Retro corner frame around title block
+    px(ctx, 12, 10, 14, 3, accLit); px(ctx, 12, 10, 3, 14, accLit);
+    px(ctx, 276, 10, 14, 3, accLit); px(ctx, 287, 10, 3, 14, accLit);
+    // Top rule + pill version tag (clear of E!)
+    px(ctx, 24, 14, 214, 2, accLit);
+    box(ctx, 244, 7, 34, 13, acc, paper);
+    drawPixelText(ctx, "V1.4", 261, 10, paper, 1, "center");
+
+    for (var ti = 0; ti < titleTxt.length; ti++) {
+      var ch = titleTxt[ti];
+      if (ch === " ") continue;
+      var bounce = Math.round(Math.sin(tick * 0.24 + ti * 0.52));
+      var lx = baseX + ti * stepW;
+      var lyC = baseY + bounce;
+      // Solid drop shadow + vibrant accent layer + crisp paper foreground
+      drawPixelText(ctx, ch, lx + 4, lyC + 4, ink, tScale);
+      drawPixelText(ctx, ch, lx + 2, lyC + 2, accLit, tScale);
+      drawPixelText(ctx, ch, lx, lyC, paper, tScale);
+    }
+
+    // Crisp subtitle ribbon beneath logo
+    var subStr = POL.lang === "en" ? "BURNOUT · HOARDING · LIMERENCE" : "KIÉGÉS · HALMOZÁS · LIMERENCIA";
+    box(ctx, 22, 54, 222, 18, ink, paper);
+    px(ctx, 24, 56, 4, 14, accLit);
+    drawPixelText(ctx, subStr, 34, 60, paper, 1);
+
+    // Subtle terminal chip bottom-left corner next to desk
+    box(ctx, 14, 80, 114, 18, ink, accLit);
+    drawPixelText(ctx, POL.lang === "en" ? "CLICK STAGE +PROP" : "KATT: +1 DOBOZ!", 71, 86, paper, 1, "center");
   }
 
   // ============================================================
-  // DESK & LIVING PILE SCENE
+  // DESK & LIVING PILE SCENE (with live wall clock, sky, CRT & spotlight rig)
   // ============================================================
   function drawDesk(ctx, w, h, pal, state, tick) {
     var ink = pal.ink, paper = pal.paper, surf = pal.surface, acc = pal.accent;
@@ -392,22 +497,42 @@
       px(ctx, 0, 0, w, h, surf);
     }
 
-    // Live rain streaks over evening window (left side)
+    // Live sky animation inside left window (evening moon+rain vs daytime cloud)
     if (isEvening) {
+      box(ctx, 124, 24, 12, 12, paper, ink);
+      px(ctx, 128, 24, 8, 8, ink);
       for (var rn = 0; rn < 14; rn++) {
-        var rx = 10 + ((rn * 23 + tick * 2) % 130);
-        var ry = 62 + ((rn * 17 + tick * 6) % 52);
-        px(ctx, rx, ry, 1, 4, paper);
+        var rx = 18 + ((rn * 23 + tick * 2) % 126);
+        var ry = 60 + ((rn * 17 + tick * 6) % 58);
+        px(ctx, rx, ry, 1, 5, paper);
       }
+    } else {
+      var clX = 20 + ((tick >> 1) % 98);
+      px(ctx, clX, 62, 22, 4, paper);
+      px(ctx, clX + 4, 58, 12, 4, paper);
     }
 
-    // Live blinking CRT alert badge inside monitor screen
+    // Live animated hands on the round wall clock (2x coords: cx=328, cy=40)
+    var hr = ((min / 60) % 12);
+    var mn = min % 60;
+    var hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
+    var mnAng = (mn / 60) * Math.PI * 2 - Math.PI / 2;
+    drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(hrAng) * 7), 40 + Math.round(Math.sin(hrAng) * 7), ink);
+    drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(mnAng) * 10), 40 + Math.round(Math.sin(mnAng) * 10), acc === ink ? ink : acc);
+    px(ctx, 327, 39, 3, 3, ink);
+
+    // Live CRT screen inside monitor (Ping "!" / Meeting "CALL" / Mail "MAIL" / idle cursor)
     if (state.pendingPing && (tick % 10 < 5)) {
       box(ctx, 62, 120, 26, 13, acc, paper);
       drawPixelText(ctx, "!", 75, 123, paper, 1, "center");
     } else if (state.pendingMeeting && (tick % 10 < 5)) {
       box(ctx, 56, 120, 38, 13, ink, paper);
       drawPixelText(ctx, "CALL", 75, 123, paper, 1, "center");
+    } else if (state.pendingMail && (tick % 12 < 6)) {
+      box(ctx, 56, 120, 38, 13, acc, paper);
+      drawPixelText(ctx, "MAIL", 75, 123, paper, 1, "center");
+    } else if (tick % 8 < 4) {
+      drawPixelText(ctx, ">_", 52, 124, paper, 1);
     }
 
     // Subtle rising pixel steam above the coffee mug
@@ -464,17 +589,18 @@
       colH[bestC] += Math.max(18, dims[1] - 12);
     }
 
-    // Stage spotlight BACK beam behind the waiting prop
+    // Stage spotlight BACK beam anchored to the ceiling rig (ax=378, ay=18)
     var hasLight = !isCollapsed && !state.greyGap && spotIdx >= 0 && positions[spotIdx];
     var spotPos = hasLight ? positions[spotIdx] : null;
     if (spotPos) {
       var tx = spotPos.x + (spotPos.w >> 1);
       var ty = spotPos.y + spotPos.h;
-      var ax = Math.max(240, tx - 38);
-      for (var ly = 0; ly < ty; ly++) {
-        var frac = ly / Math.max(8, ty);
+      var ax = 378;
+      var ay = 18;
+      for (var ly = ay; ly < ty; ly++) {
+        var frac = (ly - ay) / Math.max(8, ty - ay);
         var cxL = ax + (tx - ax) * frac;
-        var hw = 4 + 26 * frac;
+        var hw = 10 + 26 * frac;
         ditherRect(ctx, (cxL - hw) | 0, ly, (hw * 2) | 0, 1, paper, surf, 3);
       }
     }
@@ -489,7 +615,6 @@
       var p = positions[di];
       var isGone = p.it.state === "gone";
       drawItemSprite(ctx, p.it.item, p.x, p.y, pal, { gone: isGone });
-      // Swaying accent tag on waiting/gone props
       if (p.it.state === "waiting" || p.it.state === "gone") {
         var swayX = p.x + 6 + ((p.it.state === "waiting" && ((tick >> 3) + di) % 2 === 0) ? 1 : 0);
         box(ctx, swayX, p.y - 2, 6, 8, p.it.state === "waiting" ? acc : paper, ink);
@@ -503,19 +628,20 @@
     if (spotPos) {
       var tx2 = spotPos.x + (spotPos.w >> 1);
       var ty2 = spotPos.y + spotPos.h;
-      var ax2 = Math.max(240, tx2 - 38);
-      for (var ly2 = 0; ly2 < ty2; ly2 += 2) {
-        var fr = ly2 / Math.max(8, ty2);
+      var ax2 = 378;
+      var ay2 = 18;
+      for (var ly2 = ay2; ly2 < ty2; ly2 += 2) {
+        var fr = (ly2 - ay2) / Math.max(8, ty2 - ay2);
         var cx2 = ax2 + (tx2 - ax2) * fr;
-        var hw2 = 4 + 26 * fr;
+        var hw2 = 10 + 26 * fr;
         px(ctx, (cx2 - hw2) | 0, ly2, 1, 1, acc);
         px(ctx, (cx2 + hw2) | 0, ly2, 1, 1, acc);
       }
       for (var m = 0; m < 7; m++) {
-        var my = (tick * 2 + m * 29) % Math.max(16, ty2);
-        var mf = my / Math.max(8, ty2);
+        var my = ay2 + ((tick * 2 + m * 29) % Math.max(16, ty2 - ay2));
+        var mf = (my - ay2) / Math.max(8, ty2 - ay2);
         var mcx = ax2 + (tx2 - ax2) * mf;
-        var mhw = 3 + 22 * mf;
+        var mhw = 8 + 20 * mf;
         var mx = (mcx + (hash(m * 19.1) * 2 - 1) * mhw) | 0;
         px(ctx, mx, my, 2, 1, acc);
       }
@@ -529,9 +655,9 @@
       }
     }
 
-    // Crisp wall counter badge top-right
-    box(ctx, w - 50, 6, 44, 13, paper, ink);
-    drawPixelText(ctx, items.length + (POL.lang === "en" ? " PCS" : " DB"), w - 28, 9, ink, 1, "center");
+    // Crisp heap counter badge bottom-right on desk front edge (never overlaps ceiling rig!)
+    box(ctx, w - 50, h - 19, 44, 13, ink, paper);
+    drawPixelText(ctx, items.length + (POL.lang === "en" ? " PCS" : " DB"), w - 28, h - 16, paper, 1, "center");
   }
 
   // ============================================================
@@ -841,6 +967,49 @@
     }
   }
 
+  // ============================================================
+  // CRUSH DOSSIER MINI BUST (68x56)
+  // ============================================================
+  function drawColleagueBust(ctx, w, h, pal, colIdx, heat, tick) {
+    var ink = pal.ink, paper = pal.paper, acc = pal.accent;
+    px(ctx, 0, 0, w, h, paper);
+    var idx = ((colIdx || 0) % 6 + 6) % 6;
+    if (!drawArt(ctx, "col_" + idx, 0, 0, w, h, pal)) {
+      ditherRect(ctx, 0, 0, w, h, paper, pal.mid, 3);
+    }
+    if (heat >= 5 && (tick % 12 < 6)) {
+      px(ctx, w - 12, 6, 2, 6, acc === ink ? paper : acc);
+      px(ctx, w - 14, 8, 6, 2, acc === ink ? paper : acc);
+    }
+    // Tiny viewfinder corners
+    px(ctx, 1, 1, 6, 2, ink); px(ctx, 1, 1, 2, 6, ink);
+    px(ctx, w - 7, 1, 6, 2, ink); px(ctx, w - 3, 1, 2, 6, ink);
+    px(ctx, 1, h - 3, 6, 2, ink); px(ctx, 1, h - 7, 2, 6, ink);
+    px(ctx, w - 7, h - 3, 6, 2, ink); px(ctx, w - 3, h - 7, 2, 6, ink);
+  }
+
+  // ============================================================
+  // START SCREEN REACTIVE PROTAGONIST PORTRAIT (112x112)
+  // ============================================================
+  function drawBootPortrait(ctx, w, h, pal, mode, tick) {
+    var ink = pal.ink, acc = pal.accent;
+    var bob = (tick % 24 < 12) ? 0 : 1;
+    var key = mode === "crush" ? "portrait_crush" : (mode === "wired" ? "portrait_wired" : "portrait_calm");
+    px(ctx, 0, 0, w, h, pal.paper);
+    if (!drawArt(ctx, key, 0, bob, w, h, pal)) {
+      ditherRect(ctx, 0, 0, w, h, pal.surface || pal.paper, pal.mid, 3);
+    }
+    if (mode === "crush") {
+      var hy = 12 - (tick % 8);
+      px(ctx, 94, hy, 2, 6, acc);
+      px(ctx, 92, hy + 2, 6, 2, acc);
+    } else if (mode === "wired" && (tick % 16 === 0)) {
+      px(ctx, 0, 28 + ((tick * 11) % 52), w, 2, acc);
+    }
+    px(ctx, 2, 2, 8, 2, ink); px(ctx, 2, 2, 2, 8, ink);
+    px(ctx, w - 10, 2, 8, 2, ink); px(ctx, w - 4, 2, 2, 8, ink);
+  }
+
   POL.PixelArt = {
     drawBoot: drawBoot,
     drawDesk: drawDesk,
@@ -850,6 +1019,8 @@
     drawLabyrinth: drawLabyrinth,
     drawEnding: drawEnding,
     drawPortrait: drawPortrait,
+    drawColleagueBust: drawColleagueBust,
+    drawBootPortrait: drawBootPortrait,
     drawSkullPopup: drawSkullPopup,
     drawPixelText: drawPixelText,
     drawItemSprite: drawItemSprite,
