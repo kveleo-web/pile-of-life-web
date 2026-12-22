@@ -33,8 +33,17 @@
     quip: "",
     quipTimer: 0,
     hoverStart: false,
-    logShown: 1
+    logShown: 1,
+    noteIdx: 0
   };
+
+  function currentBootNote() {
+    var pool = POL.UI_STRINGS && POL.UI_STRINGS[POL.lang] && POL.UI_STRINGS[POL.lang].bootNotes;
+    if (Array.isArray(pool) && pool.length) {
+      return pool[bootState.noteIdx % pool.length];
+    }
+    return POL.t("bootNote");
+  }
 
   function moodWord(st) {
     if (st.greyGap) return POL.t("moodGrey");
@@ -76,6 +85,7 @@
 
   function dropBootProp() {
     POL.Audio.play("buy");
+    bootState.noteIdx++;
     if (bootState.pile.length >= 12) {
       bootState.pile = [
         { kind: "carton", dropY: 34 },
@@ -93,6 +103,8 @@
     }
     var boxBtn = document.getElementById("btn-boot-box");
     if (boxBtn) boxBtn.textContent = POL.t("bootAddBox", { n: bootState.pile.length });
+    var noteEl = document.getElementById("boot-note");
+    if (noteEl) noteEl.textContent = currentBootNote();
     drawCanvases();
   }
 
@@ -122,7 +134,7 @@
     var popBtn = document.getElementById("btn-boot-popup");
     if (popBtn) popBtn.textContent = POL.t("bootDemoPopup");
     var noteEl = document.getElementById("boot-note");
-    if (noteEl) noteEl.textContent = POL.t("bootNote");
+    if (noteEl) noteEl.textContent = currentBootNote();
 
     // Staggered boot check log
     var logList = document.getElementById("boot-log-list");
@@ -291,7 +303,7 @@
     if (tApp) tApp.textContent = activeAppLabel(state);
     var tTicker = document.getElementById("taskbar-ticker");
     if (tTicker) {
-      var latest = state.log.length ? (state.log[0].raw ? POL.pickText(state.log[0].raw, state.log[0].vars) : state.log[0].text) : "PILE_OF_LIFE.OS v2.0";
+      var latest = state.log.length ? (state.log[0].raw ? POL.pickText(state.log[0].raw, state.log[0].vars) : state.log[0].text) : "PILE_OF_LIFE.OS v2.1";
       tTicker.textContent = POL.Audio.getTrackName(state) + " · " + latest;
     }
     var tSw = document.getElementById("taskbar-swatches");
@@ -684,12 +696,30 @@
       POL.UI.spawnPopupCascade();
     });
 
-    // Clickable desk hotspots on main scene canvas
+    // Clickable desk hotspots & interactive lore on main scene canvas
     document.getElementById("scene-canvas").addEventListener("click", function (ev) {
       if (state.sceneMode !== "desk") return;
       var rect = ev.currentTarget.getBoundingClientRect();
       var cx = (ev.clientX - rect.left) * (440 / Math.max(1, rect.width));
+      var cy = (ev.clientY - rect.top) * (236 / Math.max(1, rect.height));
       POL.Audio.play("click");
+
+      var inspectSpot = null;
+      if (cx >= 10 && cx <= 158 && cy >= 10 && cy <= 80) inspectSpot = "window";
+      else if (cx >= 166 && cx <= 298 && cy >= 14 && cy <= 80) inspectSpot = "corkboard";
+      else if (cx >= 308 && cx <= 348 && cy >= 20 && cy <= 60) inspectSpot = "clock";
+      else if (cx >= 168 && cx <= 202 && cy >= 144 && cy <= 184) inspectSpot = "mug";
+
+      if (inspectSpot && POL.DATA && POL.DATA.deskInspect && POL.DATA.deskInspect[inspectSpot]) {
+        var lineObj = state.pickFresh("inspect_" + inspectSpot, POL.DATA.deskInspect[inspectSpot]);
+        if (lineObj) {
+          state.addLog(lineObj, "thought");
+          state.showToast(POL.t("inspectToastTitle"), POL.pickText(lineObj), "");
+          renderUI();
+          return;
+        }
+      }
+
       if (cx < 170) {
         if (state.pendingPing) state.openPing();
         else if (state.pendingMeeting) state.startMeeting();
@@ -728,6 +758,14 @@
 
     document.getElementById("boot-canvas").addEventListener("click", dropBootProp);
     document.getElementById("btn-boot-box").addEventListener("click", dropBootProp);
+    var bootNoteEl = document.getElementById("boot-note");
+    if (bootNoteEl) {
+      bootNoteEl.addEventListener("click", function () {
+        POL.Audio.play("click");
+        bootState.noteIdx++;
+        bootNoteEl.textContent = currentBootNote();
+      });
+    }
     document.getElementById("btn-boot-popup").addEventListener("click", function () {
       POL.UI.spawnPopupCascade();
     });

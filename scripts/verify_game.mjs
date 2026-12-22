@@ -226,24 +226,31 @@ console.log(`PASS: 3-ink pixel art atlas verified (${atlasKeys.length} assets pr
 // 8. Content arsenal richness, bilingual quality, NOCTURNE palette & zero banned badge/jargon
 const D = POL.DATA;
 const minChecks = [
-  ["pingThreads", D.pingThreads && D.pingThreads.length, 30],
-  ["postboxMails", D.postboxMails && D.postboxMails.length, 16],
-  ["meetings", D.meetings && D.meetings.length, 7],
+  ["pingThreads", D.pingThreads && D.pingThreads.length, 36],
+  ["postboxMails", D.postboxMails && D.postboxMails.length, 20],
+  ["meetings", D.meetings && D.meetings.length, 10],
   ["daydreams", D.daydreams && D.daydreams.length, 12],
   ["cartgrave", D.browser.cartgrave && D.browser.cartgrave.length, 10],
   ["scentvault", D.browser.scentvault && D.browser.scentvault.length, 7],
   ["jobs", D.browser.jobs && D.browser.jobs.length, 6],
-  ["threadbare", D.browser.threadbare && D.browser.threadbare.length, 14],
-  ["buyers", D.browser.buyers && D.browser.buyers.length, 6],
+  ["cliptok", D.browser.cliptok && D.browser.cliptok.length, 18],
+  ["interviewQs", D.browser.interviewQs && D.browser.interviewQs.length, 10],
+  ["threadbare", D.browser.threadbare && D.browser.threadbare.length, 24],
+  ["buyers", D.browser.buyers && D.browser.buyers.length, 10],
   ["sentimental", D.sentimental && D.sentimental.length, 10],
-  ["errorPopups", D.errorPopups && D.errorPopups.length, 18],
-  ["morningLines", D.morningLines && D.morningLines.length, 10],
-  ["memos.calm", D.memos && D.memos.calm && D.memos.calm.length, 6],
-  ["memos.wired", D.memos && D.memos.wired && D.memos.wired.length, 4],
-  ["memos.grey", D.memos && D.memos.grey && D.memos.grey.length, 4],
-  ["labTrashLines", D.labTrashLines && D.labTrashLines.length, 5],
-  ["labKeepLines", D.labKeepLines && D.labKeepLines.length, 4],
-  ["labBinLines", D.labBinLines && D.labBinLines.length, 4],
+  ["errorPopups", D.errorPopups && D.errorPopups.length, 24],
+  ["morningLines", D.morningLines && D.morningLines.length, 18],
+  ["greyMorningLines", D.greyMorningLines && D.greyMorningLines.length, 10],
+  ["memos.calm", D.memos && D.memos.calm && D.memos.calm.length, 12],
+  ["memos.wired", D.memos && D.memos.wired && D.memos.wired.length, 8],
+  ["memos.grey", D.memos && D.memos.grey && D.memos.grey.length, 8],
+  ["labTrashLines", D.labTrashLines && D.labTrashLines.length, 10],
+  ["labKeepLines", D.labKeepLines && D.labKeepLines.length, 8],
+  ["labBinLines", D.labBinLines && D.labBinLines.length, 8],
+  ["deskInspect.window", D.deskInspect && D.deskInspect.window && D.deskInspect.window.length, 10],
+  ["deskInspect.corkboard", D.deskInspect && D.deskInspect.corkboard && D.deskInspect.corkboard.length, 8],
+  ["deskInspect.clock", D.deskInspect && D.deskInspect.clock && D.deskInspect.clock.length, 8],
+  ["deskInspect.mug", D.deskInspect && D.deskInspect.mug && D.deskInspect.mug.length, 8],
 ];
 for (const [label, got, min] of minChecks) {
   if (typeof got !== "number" || got < min) {
@@ -263,6 +270,9 @@ if (!D.pingThreads[0] || D.pingThreads[0].id !== "handover_jonas") {
 }
 if (!POL.PALETTES.nocturne || !POL.SWATCH_PALETTES.includes("nocturne")) {
   fail("Missing NOCTURNE palette in POL.PALETTES or POL.SWATCH_PALETTES");
+}
+if (!POL.PALETTES.nocturne.artInk || !POL.PALETTES.blood_rot || !POL.PALETTES.blood_rot.artInk) {
+  fail("Missing artInk dark-theme override on nocturne or blood_rot");
 }
 const indexHtmlSrc = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const i18nSrc = fs.readFileSync(path.join(ROOT, "js/i18n.js"), "utf8");

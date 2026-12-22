@@ -253,10 +253,10 @@
     var ctx = c.getContext("2d");
     var idata = ctx.createImageData(rec.w, rec.h);
     var dst = idata.data;
-    var cInk = hexToRgb(pal.ink);
-    var cPaper = hexToRgb(pal.paper);
-    var cAcc = hexToRgb(gone ? pal.mid : pal.accent);
-    var cMid = hexToRgb(pal.mid);
+    var cInk = hexToRgb(pal.artInk || pal.ink);
+    var cPaper = hexToRgb(pal.artPaper || pal.paper);
+    var cAcc = hexToRgb(gone ? (pal.artMid || pal.mid) : pal.accent);
+    var cMid = hexToRgb(pal.artMid || pal.mid);
     var roles = rec.roles;
 
     for (var i = 0; i < roles.length; i++) {
@@ -365,7 +365,7 @@
   ];
 
   function drawBoot(ctx, w, h, pal, tick, bootState) {
-    var ink = pal.ink, paper = pal.paper, surf = pal.surface || paper, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, surf = pal.artMid || pal.surface || paper, acc = pal.accent;
     var accLit = (acc === ink) ? paper : acc;
     var bs = bootState || {};
 
@@ -373,10 +373,23 @@
       px(ctx, 0, 0, w, h, ink);
     }
 
-    // Distant blinking red aviation beacons on flanking skyline antennas
+    // Distant blinking red aviation beacons on skyline antennas & tallest cardboard tower tips
     if (tick % 12 < 6) {
       px(ctx, 130, 92, 3, 3, accLit);
       px(ctx, 414, 87, 3, 3, accLit);
+    }
+    if ((tick + 4) % 14 < 5) {
+      px(ctx, 301, 32, 3, 3, accLit);
+      px(ctx, 352, 60, 2, 2, accLit);
+    }
+
+    // Subtle 2-frame wind flutter on protagonist scarf tail (x=180..198, y=166..178)
+    if ((tick >> 3) & 1) {
+      px(ctx, 180, 174, 4, 2, accLit);
+      px(ctx, 184, 172, 4, 2, accLit);
+    } else {
+      px(ctx, 179, 176, 4, 2, accLit);
+      px(ctx, 183, 173, 4, 2, accLit);
     }
 
     // Subtle twinkling stars in quiet upper sky
@@ -455,7 +468,7 @@
     px(ctx, 276, 10, 14, 3, accLit); px(ctx, 287, 10, 3, 14, accLit);
     px(ctx, 24, 14, 214, 2, accLit);
     box(ctx, 244, 7, 34, 13, acc, paper);
-    drawPixelText(ctx, "V2.0", 261, 10, paper, 1, "center");
+    drawPixelText(ctx, "V2.1", 261, 10, paper, 1, "center");
 
     for (var ti = 0; ti < titleTxt.length; ti++) {
       var ch = titleTxt[ti];
@@ -468,7 +481,7 @@
       drawPixelText(ctx, ch, lx, lyC, paper, tScale);
     }
 
-    // Crisp subtitle ribbon beneath logo (no extra cluttered KATT badge below!)
+    // Crisp subtitle ribbon beneath logo
     var subStr = POL.lang === "en" ? "BURNOUT · HOARDING · LIMERENCE" : "KIÉGÉS · HALMOZÁS · LIMERENCIA";
     box(ctx, 22, 54, 222, 18, ink, paper);
     px(ctx, 24, 56, 4, 14, accLit);
@@ -479,31 +492,55 @@
   // DESK & LIVING PILE SCENE (native 440x236 exact alignment!)
   // ============================================================
   function drawDesk(ctx, w, h, pal, state, tick) {
-    var ink = pal.ink, paper = pal.paper, surf = pal.surface, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, surf = pal.artMid || pal.surface || paper, acc = pal.accent;
+    var accLit = (acc === ink) ? paper : acc;
     var min = state.clockMin || 540;
-    var isEvening = min >= 1020;
+    var isAfternoon = min >= 720 && min < 1020;
+    var isDusk = min >= 1020 && min < 1170;
+    var isNight = min >= 1170;
     var isCollapsed = state.ending === "collapse_hot" || state.ending === "collapse_grey";
 
     if (!drawArt(ctx, "desk_bg", 0, 0, w, h, pal)) {
-      px(ctx, 0, 0, w, h, surf);
+      px(ctx, 0, 0, w, h, paper);
     }
 
-    // Live sky & skyline beacon inside left window (14..152, 16..124)
-    if (tick % 12 < 6) {
-      px(ctx, 53, 36, 3, 3, acc === ink ? paper : acc);
-    }
-    if (isEvening) {
+    // Live time-of-day sky progression inside left window (14..152, 54..122)
+    if (isNight) {
+      ditherRect(ctx, 14, 54, 140, 70, ink, surf, 3);
       box(ctx, 126, 22, 12, 12, paper, ink);
       px(ctx, 130, 22, 8, 8, ink);
-      for (var rn = 0; rn < 14; rn++) {
-        var rx = 18 + ((rn * 23 + tick * 2) % 126);
-        var ry = 56 + ((rn * 17 + tick * 6) % 62);
-        px(ctx, rx, ry, 1, 5, paper);
+      for (var ns = 0; ns < 9; ns++) {
+        if ((ns + (tick >> 2)) % 3 === 0) {
+          px(ctx, 18 + ((ns * 17) % 128), 58 + ((ns * 11) % 34), 2, 2, ns % 3 === 0 ? accLit : paper);
+        }
+      }
+      if (state.tier <= 1 || state.greyGap) {
+        for (var rn = 0; rn < 16; rn++) {
+          var rx = 18 + ((rn * 23 + tick * 2) % 126);
+          var ry = 56 + ((rn * 17 + tick * 6) % 62);
+          px(ctx, rx, ry, 1, 5, paper);
+        }
+      }
+    } else if (isDusk) {
+      ditherRect(ctx, 14, 54, 140, 24, ink, surf, 6);
+      px(ctx, 14, 78, 140, 3, accLit);
+      for (var dw = 0; dw < 6; dw++) {
+        if ((dw + (tick >> 3)) % 2 === 0) {
+          px(ctx, 22 + dw * 21, 96 + (dw % 3) * 8, 2, 3, accLit);
+        }
       }
     } else {
       var clX = 20 + ((tick >> 1) % 98);
       px(ctx, clX, 60, 24, 4, paper);
       px(ctx, clX + 4, 56, 14, 4, paper);
+      if (isAfternoon) {
+        drawLine(ctx, 22, 56, 36, 70, paper);
+        drawLine(ctx, 118, 58, 134, 74, paper);
+      }
+    }
+    // Live blinking radio mast aviation beacon inside window
+    if (tick % 12 < 6) {
+      px(ctx, 53, 36, 3, 3, accLit);
     }
 
     // Live animated hands on the round wall clock (centered EXACTLY at 328, 40)
@@ -512,13 +549,23 @@
     var hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
     var mnAng = (mn / 60) * Math.PI * 2 - Math.PI / 2;
     drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(hrAng) * 7), 40 + Math.round(Math.sin(hrAng) * 7), ink);
-    drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(mnAng) * 11), 40 + Math.round(Math.sin(mnAng) * 11), acc === ink ? ink : acc);
+    drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(mnAng) * 11), 40 + Math.round(Math.sin(mnAng) * 11), accLit);
     px(ctx, 327, 39, 3, 3, ink);
 
+    // Live blinking CRT power LED (108, 158)
+    px(ctx, 108, 158, 5, 3, (tick % 18 < 14) ? accLit : surf);
+
     // Live CRT screen inside monitor (opening: 44..116, 92..152 -> center x=80)
-    if (state.pendingPing && (tick % 10 < 5)) {
-      box(ctx, 67, 114, 26, 13, acc, paper);
-      drawPixelText(ctx, "!", 80, 117, paper, 1, "center");
+    if (state.pendingPing) {
+      if (tick % 10 < 5) {
+        box(ctx, 67, 112, 26, 13, acc, paper);
+        drawPixelText(ctx, "!", 80, 115, paper, 1, "center");
+      }
+      // Subtle animated typing dots along bottom of CRT
+      var dotCount = ((tick >> 2) % 3) + 1;
+      for (var diDot = 0; diDot < dotCount; diDot++) {
+        px(ctx, 72 + diDot * 6, 136, 3, 3, paper);
+      }
     } else if (state.pendingMeeting && (tick % 10 < 5)) {
       box(ctx, 61, 114, 38, 13, ink, paper);
       drawPixelText(ctx, "CALL", 80, 117, paper, 1, "center");
@@ -529,14 +576,25 @@
       drawPixelText(ctx, ">_", 52, 122, paper, 1);
     }
 
-    // Subtle rising pixel steam above the coffee mug (origin 182, 146)
+    // Two-curl rising pixel steam above the coffee mug (origin 181, 144)
     if (!isCollapsed) {
-      var stY = 144 - (tick % 14);
-      px(ctx, 181 + ((tick >> 2) & 1), stY, 2, 3, paper);
-      px(ctx, 186 - ((tick >> 2) & 1), stY + 5, 2, 3, ink);
+      var stY1 = 144 - (tick % 16);
+      var stY2 = 142 - ((tick + 8) % 16);
+      px(ctx, 179 + ((tick >> 2) & 1), stY1, 2, 3, paper);
+      px(ctx, 185 - ((tick >> 2) & 1), stY2, 2, 3, surf);
+      px(ctx, 182 + ((tick >> 3) & 1), stY1 + 4, 2, 2, paper);
     }
 
-    // 3-ink Desk Plant (lush monstera vs drooping wilted plant)
+    // Ambient floating dust motes softly inside right lamp cone (x=345..412)
+    if (!isCollapsed && !state.greyGap) {
+      for (var dm = 0; dm < 6; dm++) {
+        var dmy = 22 + ((tick + dm * 23) % 118);
+        var dmx = 345 + (((hash(dm * 17.3) * 67) | 0) + ((Math.sin(tick * 0.08 + dm) * 4) | 0));
+        px(ctx, dmx, dmy, 1, 1, (dm % 2 === 0) ? paper : accLit);
+      }
+    }
+
+    // 4-ink Desk Plant (lush monstera vs drooping wilted plant)
     var plantKey = state.tier <= 1 ? "sp_plant_wilted" : "sp_plant_lush";
     drawArt(ctx, plantKey, 196, 114, 56, 68, pal);
 
@@ -649,7 +707,7 @@
       }
     }
 
-    // Crisp heap counter badge bottom-right on desk front edge (never overlaps ceiling rig!)
+    // Crisp heap counter badge bottom-right on desk front edge
     box(ctx, w - 50, h - 19, 44, 13, ink, paper);
     drawPixelText(ctx, items.length + (POL.lang === "en" ? " PCS" : " DB"), w - 28, h - 16, paper, 1, "center");
   }
@@ -658,7 +716,7 @@
   // BACKLIT CONFRONTATION SCENE (Ref: pasted_7 + World of Horror)
   // ============================================================
   function drawConfrontation(ctx, w, h, pal, state, tick) {
-    var ink = pal.ink, paper = pal.paper, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, acc = pal.accent;
     if (!drawArt(ctx, "confront", 0, 0, w, h, pal)) {
       px(ctx, 0, 0, w, h, ink);
     }
@@ -681,7 +739,8 @@
   // MEETING SCENE (M1-43 with 8 unique colleague busts!)
   // ============================================================
   function drawMeeting(ctx, w, h, pal, state, tick) {
-    var ink = pal.ink, paper = pal.paper, surf = pal.surface, mid = pal.mid, acc = pal.accent, acc2 = pal.accent2;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, surf = pal.surface, mid = pal.artMid || pal.mid, acc = pal.accent, acc2 = pal.accent2;
+    if (pal.artInk) surf = "#d3c9b2";
     var m = state.meeting;
     px(ctx, 0, 0, w, h, surf);
     if (!m) return;
@@ -800,7 +859,7 @@
   // 12 DAYDREAM VIGNETTES (M1-44)
   // ============================================================
   function drawDaydream(ctx, w, h, pal, state, tick) {
-    var ink = pal.ink, paper = pal.paper, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, acc = pal.accent;
     var dd = state.daydream;
     var id = dd ? dd.id : "espresso";
     if (!drawArt(ctx, "dd_" + id, 0, 0, w, h, pal)) {
@@ -855,7 +914,7 @@
   // 1-BIT DUNGEON ROOM LABYRINTH (native 440x236 corridor + lantern)
   // ============================================================
   function drawLabyrinth(ctx, w, h, pal, state, tick) {
-    var ink = pal.ink, paper = pal.paper, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, acc = pal.accent;
     if (!drawArt(ctx, "labyrinth_bg", 0, 0, w, h, pal)) {
       px(ctx, 0, 0, w, h, paper);
     }
@@ -900,7 +959,7 @@
   // 5 ENDING TABLEAUX (M1-48)
   // ============================================================
   function drawEnding(ctx, w, h, pal, state) {
-    var ink = pal.ink, paper = pal.paper, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, acc = pal.accent;
     var endId = state.ending || "enough";
     var isEn = POL.lang === "en";
     var artKey = "end_enough";
@@ -935,7 +994,7 @@
   // PROTAGONIST PORTRAIT (72x72 -> 112x112, 4 emotional states!)
   // ============================================================
   function drawPortrait(ctx, w, h, pal, state, tick) {
-    var ink = pal.ink, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, acc = pal.accent;
     var bob = (tick % 26 < 13) ? 0 : 1;
     var isHot = state.crush && state.crush.heat >= 4;
     var isWired = state.tier <= 1 || (state.crush && state.crush.heat >= 8);
@@ -947,9 +1006,9 @@
     else if (isWired) key = "portrait_wired";
     else if (isHot) key = "portrait_crush";
 
-    px(ctx, 0, 0, w, h, pal.paper);
+    px(ctx, 0, 0, w, h, paper);
     if (!drawArt(ctx, key, 0, bob, w, h, pal)) {
-      ditherRect(ctx, 0, 0, w, h, pal.surface, pal.mid, 3);
+      ditherRect(ctx, 0, 0, w, h, pal.surface, pal.artMid || pal.mid, 3);
     }
 
     if (isHot && !isGrey && !isDead) {
@@ -993,11 +1052,11 @@
   // COLLEAGUE BUST (supports all 8 unique busts: col_0 .. col_7)
   // ============================================================
   function drawColleagueBust(ctx, w, h, pal, colIdx, heat, tick) {
-    var ink = pal.ink, paper = pal.paper, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, acc = pal.accent;
     px(ctx, 0, 0, w, h, paper);
     var idx = ((colIdx || 0) % 8 + 8) % 8;
     if (!drawArt(ctx, "col_" + idx, 0, 0, w, h, pal)) {
-      ditherRect(ctx, 0, 0, w, h, paper, pal.mid, 3);
+      ditherRect(ctx, 0, 0, w, h, paper, pal.artMid || pal.mid, 3);
     }
     if (heat >= 5 && (tick % 12 < 6)) {
       px(ctx, w - 12, 6, 2, 6, acc === ink ? paper : acc);
@@ -1013,12 +1072,12 @@
   // START SCREEN REACTIVE PROTAGONIST PORTRAIT (112x112)
   // ============================================================
   function drawBootPortrait(ctx, w, h, pal, mode, tick) {
-    var ink = pal.ink, acc = pal.accent;
+    var ink = pal.artInk || pal.ink, paper = pal.artPaper || pal.paper, acc = pal.accent;
     var bob = (tick % 24 < 12) ? 0 : 1;
     var key = mode === "crush" ? "portrait_crush" : (mode === "wired" ? "portrait_wired" : "portrait_calm");
-    px(ctx, 0, 0, w, h, pal.paper);
+    px(ctx, 0, 0, w, h, paper);
     if (!drawArt(ctx, key, 0, bob, w, h, pal)) {
-      ditherRect(ctx, 0, 0, w, h, pal.surface || pal.paper, pal.mid, 3);
+      ditherRect(ctx, 0, 0, w, h, pal.surface || paper, pal.artMid || pal.mid, 3);
     }
     if (mode === "crush") {
       var hy = 12 - (tick % 8);
@@ -1035,12 +1094,13 @@
   // MINI PROP THUMBNAIL (for Cartgrave, Scentvault, Heap, Repack cards)
   // ============================================================
   function drawPropThumb(ctx, w, h, itemKey, pal, gone) {
-    px(ctx, 0, 0, w, h, pal.paper);
-    ditherRect(ctx, 0, 0, w, h, pal.paper, pal.surface || pal.paper, 4);
+    var aInk = pal.artInk || pal.ink, aPaper = pal.artPaper || pal.paper, aMid = pal.artMid || pal.mid;
+    px(ctx, 0, 0, w, h, aPaper);
+    ditherRect(ctx, 0, 0, w, h, aPaper, aMid, 2);
     var key = ITEM_MAP[itemKey] || "sp_carton";
     var rec = rawRoles[key];
     if (!rec) {
-      box(ctx, 6, 8, w - 12, h - 16, gone ? pal.mid : (pal.surface || pal.paper), pal.ink);
+      box(ctx, 6, 8, w - 12, h - 16, gone ? aMid : aPaper, aInk);
       return;
     }
     var maxW = w - 6, maxH = h - 6;

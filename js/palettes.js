@@ -18,7 +18,7 @@
       label: { hu: "VERMILION OS (meleg retro)", en: "VERMILION OS (warm retro)" },
       paper: "#efe4c8",
       surface: "#dfd2b2",
-      mid: "#807666",
+      mid: "#8b816f",
       ink: "#141418",
       accent: "#f04819",
       accent2: "#1b49d4"
@@ -28,7 +28,7 @@
       label: { hu: "COBALT CRASH (kék összeomlás)", en: "COBALT CRASH (win95 blue)" },
       paper: "#f4f5fa",
       surface: "#e1e4f2",
-      mid: "#4b589c",
+      mid: "#5868b0",
       ink: "#07070c",
       accent: "#0e2cf0",
       accent2: "#07070c"
@@ -38,7 +38,7 @@
       label: { hu: "AMBER LCD (borostyán kijelző)", en: "AMBER LCD (marine pocket)" },
       paper: "#f08c18",
       surface: "#d97a10",
-      mid: "#8c4c0a",
+      mid: "#9c540b",
       ink: "#140a02",
       accent: "#140a02",
       accent2: "#ffbd59"
@@ -48,7 +48,7 @@
       label: { hu: "GHOSTLINE 1-BIT (fekete-fehér)", en: "GHOSTLINE 1-BIT (stipple mac)" },
       paper: "#f4f3ec",
       surface: "#e2e1da",
-      mid: "#7b7b76",
+      mid: "#7d7d77",
       ink: "#101012",
       accent: "#101012",
       accent2: "#555550"
@@ -61,7 +61,10 @@
       mid: "#7d8299",
       ink: "#efe6d0",
       accent: "#ff4136",
-      accent2: "#3dd6a5"
+      accent2: "#3dd6a5",
+      artInk: "#0e0d15",
+      artMid: "#5b617a",
+      artPaper: "#e4dbc4"
     },
     grey_gap: {
       id: "grey_gap",
@@ -81,7 +84,10 @@
       mid: "#7c2329",
       ink: "#f2d5cf",
       accent: "#e5383b",
-      accent2: "#8c1023"
+      accent2: "#8c1023",
+      artInk: "#130406",
+      artMid: "#6e2228",
+      artPaper: "#ecd0c9"
     }
   };
 
