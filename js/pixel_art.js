@@ -78,6 +78,7 @@
     "*": ["..#..", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "..#.."],
     "@": [".###.", "#...#", "#.###", "#.#.#", "#.###", "#....", ".###."],
     "#": [".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#."],
+    "_": [".....", ".....", ".....", ".....", ".....", ".....", "#####"],
     " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."]
   };
 
@@ -350,8 +351,16 @@
   // ============================================================
   // BOOT SCENE (480x248 live-palette interactive diorama!)
   // ============================================================
-  var BOOT_QUIPS_HU = ["HÁTHA...", "LEGENDA", "AKCIÓS VOLT", "THX!", "18:00?", "ÉSZREVESZI"];
-  var BOOT_QUIPS_EN = ["IN CASE...", "LEGEND", "ON SALE", "THX!", "18:00?", "NOTICED"];
+  var BOOT_QUIPS_HU = [
+    "HÁTHA...", "LEGENDA", "AKCIÓS VOLT", "THX!", "18:00?", "ÉSZREVESZI",
+    "CSAK EGYET", "MAJD HOLNAP", "KÉSZ VAN", "GÉPEL...", "LÁTTA", "SZÉP DOBOZ",
+    "GYORS SYNC?", "V7_FINAL", "MÉG EGY KÁVÉ", "MARAD"
+  ];
+  var BOOT_QUIPS_EN = [
+    "IN CASE...", "LEGEND", "ON SALE", "THX!", "18:00?", "NOTICED",
+    "JUST ONE", "TOMORROW", "IT'S FINE", "TYPING...", "SEEN", "NICE BOX",
+    "QUICK SYNC?", "V7_FINAL", "MORE COFFEE", "STAYS"
+  ];
 
   function drawBoot(ctx, w, h, pal, tick, bootState) {
     var ink = pal.ink, paper = pal.paper, surf = pal.surface || paper, acc = pal.accent;
@@ -747,9 +756,21 @@
 
     box(ctx, 8, 192, 264, 36, paper, ink);
     px(ctx, 9, 193, 4, 34, m.cueShown && m.mode !== "listen" ? acc : acc2);
-    var capText = m.cueShown && m.mode !== "listen" ? m.cueText : POL.pickText(sl.caption);
-    drawPixelText(ctx, String(capText).slice(0, 38), 18, 200, m.cueShown && m.mode !== "listen" ? acc : ink, 1);
-    drawPixelText(ctx, String(capText).slice(38, 76), 18, 212, ink, 1);
+    var capText = String(m.cueShown && m.mode !== "listen" ? m.cueText : POL.pickText(sl.caption) || "");
+    var capWords = capText.split(/\s+/);
+    var capLine1 = "", capLine2 = "";
+    for (var wi = 0; wi < capWords.length; wi++) {
+      var wd = capWords[wi];
+      if (!capLine2 && (capLine1 ? capLine1.length + 1 + wd.length : wd.length) <= 39) {
+        capLine1 = capLine1 ? (capLine1 + " " + wd) : wd;
+      } else if ((capLine2 ? capLine2.length + 1 + wd.length : wd.length) <= 39) {
+        capLine2 = capLine2 ? (capLine2 + " " + wd) : wd;
+      } else {
+        break;
+      }
+    }
+    drawPixelText(ctx, capLine1, 18, 200, m.cueShown && m.mode !== "listen" ? acc : ink, 1);
+    if (capLine2) drawPixelText(ctx, capLine2, 18, 212, ink, 1);
 
     // Right 2x3 camera tiles with fluid colleague busts!
     var people = ["me"].concat(m.cast || []).slice(0, 6);

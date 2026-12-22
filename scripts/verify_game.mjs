@@ -222,3 +222,164 @@ const missingArt = requiredArt.filter((k) => !POL.ART_B64 || !POL.ART_B64[k]);
 if (missingArt.length) fail(`Missing art atlas keys: ${missingArt.join(", ")}`);
 console.log(`PASS: Fluid art atlas verified (${atlasKeys.length} assets present).`);
 
+// 8. Content arsenal richness, bilingual quality & zero clinical jargon
+const D = POL.DATA;
+const minChecks = [
+  ["pingThreads", D.pingThreads && D.pingThreads.length, 20],
+  ["postboxMails", D.postboxMails && D.postboxMails.length, 10],
+  ["meetings", D.meetings && D.meetings.length, 7],
+  ["threadbare", D.browser.threadbare && D.browser.threadbare.length, 14],
+  ["buyers", D.browser.buyers && D.browser.buyers.length, 6],
+  ["sentimental", D.sentimental && D.sentimental.length, 10],
+  ["errorPopups", D.errorPopups && D.errorPopups.length, 12],
+  ["morningLines", D.morningLines && D.morningLines.length, 10],
+  ["memos.calm", D.memos && D.memos.calm && D.memos.calm.length, 6],
+  ["memos.wired", D.memos && D.memos.wired && D.memos.wired.length, 4],
+  ["memos.grey", D.memos && D.memos.grey && D.memos.grey.length, 4],
+  ["labTrashLines", D.labTrashLines && D.labTrashLines.length, 5],
+  ["labKeepLines", D.labKeepLines && D.labKeepLines.length, 4],
+  ["labBinLines", D.labBinLines && D.labBinLines.length, 4],
+];
+for (const [label, got, min] of minChecks) {
+  if (typeof got !== "number" || got < min) {
+    fail(`Content pool ${label} too small: got ${got}, expected >= ${min}`);
+  }
+}
+if (!D.pingThreads[0] || D.pingThreads[0].id !== "handover_jonas") {
+  fail(`Expected pingThreads[0].id === "handover_jonas" for confront demo, got ${D.pingThreads[0] && D.pingThreads[0].id}`);
+}
+for (const stKey of ["waiting", "gone", "shown", "crumb", "keepsake"]) {
+  for (const box of ["memory", "door", "resell", "stay"]) {
+    const arr = D.props.backstage[stKey] && D.props.backstage[stKey][box];
+    if (!Array.isArray(arr) || arr.length < 3) {
+      fail(`Expected backstage.${stKey}.${box} to be array with >= 3 entries`);
+    }
+  }
+}
+
+const jargonRe = /limerenc|terápia|therapy|attachment style/i;
+const allowedEmpty = new Set(["postboxMails.budget_freeze.reply_ai"]);
+function walkData(node, trail) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    node.forEach((item, idx) => walkData(item, `${trail}[${idx}]`));
+    return;
+  }
+  const hasHu = Object.prototype.hasOwnProperty.call(node, "hu");
+  const hasEn = Object.prototype.hasOwnProperty.call(node, "en");
+  if (hasHu && hasEn && typeof node.hu === "string" && typeof node.en === "string") {
+    const idTrail = trail.replace(/\[\d+\]/g, (m) => m);
+    const isAllowedEmpty = node.hu === "" && node.en === "" &&
+      allowedEmpty.has(idTrail.replace(/postboxMails\[\d+\]/, () => {
+        const m = trail.match(/postboxMails\[(\d+)\]/);
+        return m ? `postboxMails.${D.postboxMails[Number(m[1])].id}` : "postboxMails";
+      }));
+    if (!isAllowedEmpty && (!node.hu.trim() || !node.en.trim())) {
+      fail(`Empty bilingual string at ${trail}: ${JSON.stringify(node)}`);
+    }
+    if (jargonRe.test(node.hu) || jargonRe.test(node.en)) {
+      fail(`Clinical jargon found in POL.DATA at ${trail}: ${JSON.stringify(node)}`);
+    }
+  }
+  for (const k of Object.keys(node)) {
+    walkData(node[k], trail ? `${trail}.${k}` : k);
+  }
+}
+walkData(D, "");
+console.log("PASS: Content volume, bilingual parity, backstage arrays, and jargon checks passed.");
+
+// 9. Canvas FONT glyph & bullet length checks
+const pixelArtSrc = fs.readFileSync(path.join(ROOT, "js/pixel_art.js"), "utf8");
+const appSrc = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
+const fontBlock = pixelArtSrc.match(/var FONT = \{([\s\S]*?)\n  \};/);
+if (!fontBlock) fail("Could not locate FONT table in js/pixel_art.js");
+const allowedChars = new Set([" ", "\n"]);
+for (const m of fontBlock[1].matchAll(/"((?:\\.|[^"\\]))"\s*:/g)) {
+  allowedChars.add(m[1].replace('\\"', '"'));
+}
+for (const ch of "ÁÉÍÓÖŐÚÜŰ") allowedChars.add(ch);
+
+function checkCanvasText(str, label) {
+  const up = String(str || "").toUpperCase();
+  for (const ch of up) {
+    if (!allowedChars.has(ch)) {
+      fail(`Unsupported FONT glyph ${JSON.stringify(ch)} (U+${ch.codePointAt(0).toString(16)}) in ${label}: ${JSON.stringify(str)}`);
+    }
+  }
+}
+
+for (const m of D.meetings) {
+  m.slides.forEach((sl, si) => {
+    for (const lang of ["hu", "en"]) {
+      checkCanvasText(sl.title[lang], `meeting.${m.id}[${si}].title.${lang}`);
+      checkCanvasText(sl.caption[lang], `meeting.${m.id}[${si}].caption.${lang}`);
+      for (const b of sl.bullets[lang]) {
+        checkCanvasText(b, `meeting.${m.id}[${si}].bullet.${lang}`);
+        if (b.length > 22) {
+          fail(`Meeting bullet too long (${b.length} > 22 chars) at meeting.${m.id}[${si}].${lang}: ${JSON.stringify(b)}`);
+        }
+      }
+    }
+  });
+}
+D.meetingCueLines.forEach((ln, idx) => {
+  checkCanvasText(ln.hu.replace(/\{who\}/g, "HENDRIK"), `meetingCueLines[${idx}].hu`);
+  checkCanvasText(ln.en.replace(/\{who\}/g, "HENDRIK"), `meetingCueLines[${idx}].en`);
+});
+
+function extractStringArray(src, varName) {
+  const re = new RegExp(`var ${varName} = \\[([\\s\\S]*?)\\];`);
+  const match = src.match(re);
+  if (!match) fail(`Could not locate ${varName}`);
+  return vm.runInNewContext(`[${match[1]}]`);
+}
+for (const [src, name] of [
+  [pixelArtSrc, "BOOT_QUIPS_HU"],
+  [pixelArtSrc, "BOOT_QUIPS_EN"],
+  [appSrc, "BOOT_DROP_QUIPS_HU"],
+  [appSrc, "BOOT_DROP_QUIPS_EN"],
+]) {
+  const arr = extractStringArray(src, name);
+  if (arr.length < 16) fail(`Expected ${name} length >= 16, got ${arr.length}`);
+  arr.forEach((q, idx) => checkCanvasText(q, `${name}[${idx}]`));
+}
+console.log("PASS: Canvas FONT glyph coverage, meeting bullet lengths, and boot quips verified.");
+
+// 10. Multi-seed Day 1/2 variety check + repack state smoke test
+POL.lang = "hu";
+const seenDay1Pings = new Set();
+const seenDay2Meetings = new Set();
+for (const seed of [101, 202, 303, 404, 505]) {
+  const sv = POL.createState(seed);
+  sv.startRun();
+  if (sv.pendingPing) seenDay1Pings.add(sv.pendingPing.id);
+  sv.startDay(2);
+  if (sv.pendingMeeting) seenDay2Meetings.add(sv.pendingMeeting.id);
+}
+if (seenDay1Pings.size < 2) fail(`Expected >= 2 distinct Day 1 pings across seeds, got ${[...seenDay1Pings].join(",")}`);
+if (seenDay2Meetings.size < 2) fail(`Expected >= 2 distinct Day 2 meetings across seeds, got ${[...seenDay2Meetings].join(",")}`);
+
+// Exercise repack across all 5 states so empty/broken backstage lookups fail fast
+const sr = POL.createState(777);
+sr.startRun();
+sr.handleKindWord("Hendrik Vos", "legenda", true);
+for (const stName of ["waiting", "gone", "shown", "crumb", "keepsake"]) {
+  sr.pile.push({
+    uid: sr.nextUid++, item: "carton", nameObj: { hu: "teszt", en: "test" },
+    state: stName, forName: "Hendrik", promiseObj: null, day: 1, revealDay: 0, source: "test"
+  });
+  sr.startRepack();
+  sr.repack.selectedUid = sr.pile[sr.pile.length - 1].uid;
+  sr.repackItem("door");
+  if (!sr.repack.lastLine || !sr.repack.lastLine.trim() || /\{[a-zA-Z_]+\}/.test(sr.repack.lastLine)) {
+    fail(`Bad repack line for state=${stName}: ${JSON.stringify(sr.repack.lastLine)}`);
+  }
+}
+// Exercise selfCare call + cook + stalkCrush
+sr.doSelfCare("call");
+sr.doSelfCare("cook");
+sr.stalkCrush();
+if (sr.log.some((l) => !l.text || !l.text.trim() || /\{[a-zA-Z_]+\}/.test(l.text))) {
+  fail(`Empty or unreplaced placeholder log after repack/care/stalk`);
+}
+console.log(`PASS: Multi-seed variety verified (pings=${seenDay1Pings.size}, meetings=${seenDay2Meetings.size}) & repack/care/stalk smoke passed.`);

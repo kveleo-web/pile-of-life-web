@@ -13,8 +13,14 @@
     "plush", "swan", "scarf", "keyboard", "bag", "lamp", "postit",
     "coffee_lid", "labelmaker"
   ];
-  var BOOT_DROP_QUIPS_HU = ["HÁTHA!", "AKCIÓS VOLT", "JÓL ÁLL", "MAJD HOLNAP", "SZÉP DOBOZ", "ÉSZREVESZI?", "CSAK EGYET!"];
-  var BOOT_DROP_QUIPS_EN = ["IN CASE!", "ON SALE", "FITS ME", "TOMORROW", "NICE BOX", "NOTICED?", "JUST ONE!"];
+  var BOOT_DROP_QUIPS_HU = [
+    "HÁTHA!", "AKCIÓS VOLT", "JÓL ÁLL", "MAJD HOLNAP", "SZÉP DOBOZ", "ÉSZREVESZI?", "CSAK EGYET!", "JÓ LESZ MÉG",
+    "BONTATLAN", "ELFÉR MÉG", "UTOLSÓ DB", "KÁVÉ MELLÉ", "LEGENDA", "CSAK KÉK", "SZOMBATON?", "MEGÉRKEZETT"
+  ];
+  var BOOT_DROP_QUIPS_EN = [
+    "IN CASE!", "ON SALE", "FITS ME", "TOMORROW", "NICE BOX", "NOTICED?", "JUST ONE!", "GOOD BACKUP",
+    "UNOPENED", "STILL FITS", "LAST ONE", "DESK VIBE", "LEGEND", "NICE COLOR", "SATURDAY?", "DELIVERED"
+  ];
 
   var bootState = {
     pile: [

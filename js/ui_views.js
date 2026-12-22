@@ -253,7 +253,10 @@
         ivHtml = '<div class="mail-card"><strong>OFFER: ' + esc(state.activeOffer.company) + ' — ' + esc(POL.pickText(state.activeOffer.title)) + '</strong>' +
           '<div class="flex-row mt-6"><button type="button" class="px-btn primary" data-action="accept-offer">' + esc(POL.t("connAcceptOffer")) + '</button></div></div>';
       } else if (state.activeInterview) {
-        var q = POL.DATA.browser.interviewQs[state.activeInterview.qIdx] || POL.DATA.browser.interviewQs[0];
+        var ivQs = (state.activeInterview.questions && state.activeInterview.questions.length)
+          ? state.activeInterview.questions
+          : POL.DATA.browser.interviewQs;
+        var q = ivQs[state.activeInterview.qIdx] || ivQs[0];
         ivHtml = '<div class="mail-card"><strong>' + esc(POL.t("connInterviewTitle", { company: state.activeInterview.job.company })) + '</strong>' +
           '<p class="mb-6">' + esc(POL.pickText(q.q)) + '</p>' +
           '<div class="choice-row">' +
@@ -272,7 +275,17 @@
       }).join("") + '</div>';
       content = crushCard + ivHtml + jobsHtml;
     } else if (tab === "threadbare") {
-      var shown = POL.DATA.browser.threadbare.slice(0, Math.max(2, state.forumIdx + 1));
+      var tbPosts = POL.DATA.browser.threadbare;
+      var shown = [];
+      if (state.forumIdx >= tbPosts.length) {
+        for (var fi = state.forumIdx - 4; fi <= state.forumIdx; fi++) {
+          shown.push(tbPosts[((fi % tbPosts.length) + tbPosts.length) % tbPosts.length]);
+        }
+      } else {
+        var tbEnd = Math.min(tbPosts.length, Math.max(2, state.forumIdx + 1));
+        var tbStart = Math.max(0, tbEnd - 5);
+        shown = tbPosts.slice(tbStart, tbEnd);
+      }
       content = '<div class="mail-card"><strong>' + esc(POL.t("forumBoard")) + '</strong>' +
         shown.map(function (p) { return '<p class="small-text">▸ ' + esc(POL.pickText(p)) + '</p>'; }).join("") +
         '</div><button type="button" class="px-btn primary" data-action="read-forum">' + esc(POL.t("forumRead")) + '</button>';
@@ -356,7 +369,7 @@
   function renderStay(state) {
     var first = state.crush ? state.crush.first : "Hendrik";
     var asks = POL.DATA.stayLate.asks;
-    var q = POL.pickText(asks[state.day % asks.length], { first: first });
+    var q = POL.pickText(state.stayAsk || asks[state.day % asks.length], { first: first });
     return '<div class="app-header-bar"><span class="app-title">' + esc(POL.t("stayTitle")) + ' · ' + esc(first) + '</span></div>' +
       '<div class="mail-card">' + esc(state.stayResult || q) + '</div>' +
       (state.stayResult
@@ -616,8 +629,12 @@
         '</div>' +
       '</div>';
     }
-    var memoKey = state.greyGap ? "memoGrey" : (state.tier <= 1 ? "memoHeat" : "memoEmpty");
-    return '<div class="sticky-memo">' + esc(POL.t(memoKey)) + '</div>';
+    var memoTier = state.greyGap ? "grey" : (state.tier <= 1 ? "wired" : "calm");
+    var memoPool = POL.DATA && POL.DATA.memos && POL.DATA.memos[memoTier];
+    var memoTxt = (memoPool && memoPool.length)
+      ? POL.pickText(memoPool[(Math.max(1, state.day) - 1) % memoPool.length])
+      : POL.t(state.greyGap ? "memoGrey" : (state.tier <= 1 ? "memoHeat" : "memoEmpty"));
+    return '<div class="sticky-memo">' + esc(memoTxt) + '</div>';
   }
 
   function renderCalendar(state) {

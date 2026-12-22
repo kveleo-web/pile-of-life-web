@@ -84,6 +84,9 @@
       activeBuyer: null,
       seenPings: {},
       seenMails: {},
+      seenMeetings: {},
+      stayAsk: null,
+      _decks: {},
       pendingPing: null,
       activePing: null, // { thread, roundIdx, messages: [], finished, trap }
       pendingMail: null,
@@ -113,6 +116,33 @@
       _missedTotal: 0,
 
       on: function (fn) { listeners.push(fn); },
+
+      pickFresh: function (bucket, arr) {
+        if (!arr || !arr.length) return null;
+        if (arr.length === 1) return arr[0];
+        var deck = state._decks[bucket];
+        if (!deck || !deck.order.length) {
+          var lastIdx = deck ? deck.last : -1;
+          var order = [];
+          for (var i = 0; i < arr.length; i++) order.push(i);
+          for (var j = order.length - 1; j > 0; j--) {
+            var k = Math.floor(rng() * (j + 1));
+            var tmp = order[j];
+            order[j] = order[k];
+            order[k] = tmp;
+          }
+          if (lastIdx >= 0 && order[order.length - 1] === lastIdx) {
+            var sw = order[0];
+            order[0] = order[order.length - 1];
+            order[order.length - 1] = sw;
+          }
+          deck = { order: order, last: -1 };
+          state._decks[bucket] = deck;
+        }
+        var idx = deck.order.pop();
+        deck.last = idx;
+        return arr[idx];
+      },
 
       addLog: function (text, kind, vars) {
         state.log.unshift({
@@ -228,6 +258,9 @@
         state.activeBuyer = null;
         state.seenPings = {};
         state.seenMails = {};
+        state.seenMeetings = {};
+        state.stayAsk = null;
+        state._decks = {};
         state.pendingPing = null;
         state.activePing = null;
         state.pendingMail = null;
@@ -309,7 +342,10 @@
               var odds = app.style === "own" ? 0.55 : 0.14;
               if (roll < odds) {
                 app.status = "interview";
-                state.activeInterview = { job: app.job, qIdx: 0, ownCount: 0 };
+                var iqPool = POL.DATA.browser.interviewQs;
+                var q1 = state.pickFresh("interviewQ", iqPool);
+                var q2 = state.pickFresh("interviewQ", iqPool);
+                state.activeInterview = { job: app.job, qIdx: 0, ownCount: 0, questions: [q1, q2] };
                 state.addLog({
                   hu: "Connectinn: interjúmeghívás a(z) " + app.job.company + " cégtől!",
                   en: "Connectinn: interview invite from " + app.job.company + "!"
@@ -330,7 +366,11 @@
             state.triggerReality();
           } else if (state.greyGap) {
             state.greyGapDays++;
-            state.addLog({ hu: "szürke reggel. semmi meleg nem jött még.", en: "grey morning. nothing warm yet." }, "thought");
+            var gm = state.pickFresh("greyMorning", POL.DATA.greyMorningLines);
+            if (gm) state.addLog(gm, "thought");
+          } else {
+            var ml = state.pickFresh("morning", POL.DATA.morningLines);
+            if (ml) state.addLog(ml, "thought");
           }
 
           // Morning meeting queued automatically on days >= 1
@@ -413,6 +453,7 @@
         if (!fromName || fromName === "Facilities" || fromName === "Sabine") return;
         var col = state.findColleague(fromName);
         if (!col || state.crushesOver.indexOf(col.name) >= 0) return;
+        var wordStr = typeof word === "object" ? POL.pickText(word) : String(word || "");
 
         if (!state.crush) {
           // Grey gap makes next kind word stick almost instantly!
@@ -427,11 +468,11 @@
               heat: 2,
               since: state.day,
               fedDay: state.day,
-              seedWord: word
+              seedWord: wordStr
             };
             state.peopleHistory.push(col.first);
-            var sl = POL.DATA.seedLines[Math.floor(rng() * POL.DATA.seedLines.length)];
-            state.addLog(POL.pickText(sl, { word: word, first: col.first }), "crumb");
+            var sl = state.pickFresh("seedLines", POL.DATA.seedLines);
+            state.addLog(sl, "crumb", { word: wordStr, first: col.first });
             state.addMood(4.5);
             // Plant mirror hobby (M1-45)
             if (!state.hobby && state.hobbiesDropped.indexOf(col.hobby) < 0) {
@@ -442,8 +483,8 @@
         } else if (state.crush.name === col.name) {
           state.crush.heat = Math.min(10, state.crush.heat + 1.5);
           state.crush.fedDay = state.day;
-          var fl = POL.DATA.fedLines[Math.floor(rng() * POL.DATA.fedLines.length)];
-          state.addLog(POL.pickText(fl, { word: word, first: col.first }), "crumb");
+          var fl = state.pickFresh("fedLines", POL.DATA.fedLines);
+          state.addLog(fl, "crumb", { word: wordStr, first: col.first });
           state.addMood(3.5);
           if (state.crush.heat >= 8) {
             emit("popup_auto", "heat");
@@ -453,16 +494,16 @@
 
       coldCrushCheck: function (fromName) {
         if (!state.crush || state.crush.name !== fromName) return;
-        var cl = POL.DATA.coldLines[Math.floor(rng() * POL.DATA.coldLines.length)];
-        state.addLog(POL.pickText(cl, { word: state.crush.seedWord || "köszi", first: state.crush.first }), "thought");
+        var cl = state.pickFresh("coldLines", POL.DATA.coldLines);
+        state.addLog(cl, "thought", { word: state.crush.seedWord || "köszi", first: state.crush.first });
         state.addMood(-1.5);
       },
 
       triggerReality: function () {
         if (!state.crush) return;
         var col = state.findColleague(state.crush.name);
-        var line = col.reality[Math.floor(rng() * col.reality.length)];
-        state.addLog(POL.pickText(line, { first: col.first }), "blow");
+        var line = state.pickFresh("reality_" + col.first, col.reality);
+        state.addLog(line, "blow", { first: col.first });
         state.showToast(col.first, POL.pickText(line, { first: col.first }), "heap");
         state.crushesOver.push(col.name);
         state.peopleHistory.push("—");
@@ -504,7 +545,7 @@
         var promise = null;
         if (isProp) {
           var first = forCrush ? forCrush.first : (POL.lang === "en" ? "someone" : "valaki");
-          var pr = POL.DATA.props.promises[Math.floor(rng() * POL.DATA.props.promises.length)];
+          var pr = state.pickFresh("promises", POL.DATA.props.promises);
           promise = {
             hu: pr.hu.replace("{first}", first),
             en: pr.en.replace("{first}", first)
@@ -558,10 +599,9 @@
         var outcome = forcedOutcome || (r < 0.28 ? "crumb" : (r < 0.28 + blowOdds ? "blow" : "nothing"));
 
         var pool = POL.DATA.props.reveals[outcome];
-        var line = POL.pickText(pool[Math.floor(rng() * pool.length)], {
-          prop: POL.pickText(prop.nameObj),
-          first: who
-        });
+        var rawLine = state.pickFresh("reveal_" + outcome, pool);
+        var vars = { prop: POL.pickText(prop.nameObj), first: who };
+        var line = POL.pickText(rawLine, vars);
         state.spotlightIndex = idx;
 
         if (outcome === "crumb") {
@@ -572,8 +612,7 @@
           state.setBeat("!", true);
           emit("sound", "crumb");
           // Drop keepsake onto heap!
-          var ksList = POL.DATA.props.keepsakes;
-          var ks = ksList[Math.floor(rng() * ksList.length)];
+          var ks = state.pickFresh("keepsakes", POL.DATA.props.keepsakes);
           state.pile.push({
             uid: state.nextUid++,
             item: ks.item,
@@ -588,7 +627,7 @@
             revealDay: 0,
             source: "keepsake"
           });
-          state.addLog(line, "crumb");
+          state.addLog(rawLine, "crumb", vars);
           state.showToast(who + " · !", line, "heap");
         } else if (outcome === "blow") {
           prop.state = "shown";
@@ -598,14 +637,14 @@
           if (state.crush) state.crush.heat = Math.max(0, state.crush.heat - 2);
           state.setBeat("OH.", true);
           emit("sound", "blow");
-          state.addLog(line, "blow");
+          state.addLog(rawLine, "blow", vars);
           state.showToast(who + " · ...", line, "heap");
         } else {
           prop.state = "shown";
           state.addMood(-2);
           state.setBeat("...", false);
           emit("sound", "sweep");
-          state.addLog(line, "thought");
+          state.addLog(rawLine, "thought", vars);
           state.showToast(who, line, "heap");
         }
         emit("update");
@@ -617,10 +656,14 @@
       // ============================================================
       queueNextPing: function (forceFirst) {
         var list = POL.DATA.pingThreads;
-        var avail = list.filter(function (th) { return !state.seenPings[th.id] && (forceFirst || th.day <= state.day + 1); });
+        var avail = list.filter(function (th) { return !state.seenPings[th.id] && (forceFirst ? th.day <= 2 : th.day <= state.day + 1); });
+        if (!avail.length) {
+          avail = list.filter(function (th) { return !state.seenPings[th.id]; });
+        }
         if (!avail.length) return;
-        state.pendingPing = avail[0];
-        state.showToast("PING · " + avail[0].contact.split(" ")[0], POL.pickText(avail[0].toast), "ping");
+        var pick = avail[Math.floor(rng() * avail.length)];
+        state.pendingPing = pick;
+        state.showToast("PING · " + pick.contact.split(" ")[0], POL.pickText(pick.toast), "ping");
         emit("sound", "ping");
       },
 
@@ -678,7 +721,7 @@
         }
 
         if (ap.thread.crushVariant && state.crush && ap.roundIdx === 0) {
-          state.addLog(POL.pickText(ap.thread.crushVariant, { first: state.crush.first }), "thought");
+          state.addLog(ap.thread.crushVariant, "thought", { first: state.crush.first });
         }
 
         state.addMinutes(12);
@@ -698,9 +741,12 @@
 
       queueNextMail: function (forceFirst) {
         var list = POL.DATA.postboxMails;
-        var avail = list.filter(function (m) { return !state.seenMails[m.id] && (forceFirst || m.day <= state.day + 1); });
+        var avail = list.filter(function (m) { return !state.seenMails[m.id] && (forceFirst ? m.day <= 2 : m.day <= state.day + 1); });
+        if (!avail.length) {
+          avail = list.filter(function (m) { return !state.seenMails[m.id]; });
+        }
         if (!avail.length) return;
-        state.pendingMail = avail[0];
+        state.pendingMail = avail[Math.floor(rng() * avail.length)];
       },
 
       openPostbox: function () {
@@ -750,8 +796,12 @@
       // ============================================================
       queueNextMeeting: function () {
         var list = POL.DATA.meetings;
-        var idx = (state.day - 1 + state.meetingsDoneToday) % list.length;
-        state.pendingMeeting = list[idx];
+        var avail = list.filter(function (m) { return !state.seenMeetings[m.id]; });
+        if (!avail.length) {
+          state.seenMeetings = {};
+          avail = list;
+        }
+        state.pendingMeeting = avail[Math.floor(rng() * avail.length)];
       },
 
       startMeeting: function (forced) {
@@ -803,8 +853,8 @@
           state.addMood(1.2);
           if (state.crush) state.crush.heat = Math.min(10, state.crush.heat + 0.5);
           if (rng() < 0.35) {
-            var gl = POL.DATA.meetingGlimmers[Math.floor(rng() * POL.DATA.meetingGlimmers.length)];
-            state.addLog(POL.pickText(gl), "crumb");
+            var gl = state.pickFresh("meetingGlimmers", POL.DATA.meetingGlimmers);
+            state.addLog(gl, "crumb");
             state.addMood(3.0);
             emit("sound", "crumb");
           }
@@ -818,6 +868,7 @@
 
         if (m.slideIdx + 1 >= m.slides.length) {
           m.finished = true;
+          state.seenMeetings[m.id] = true;
           state.meetingsDoneToday++;
           state.pendingMeeting = null;
           state.addMinutes(30);
@@ -838,7 +889,7 @@
           m.cueShown = false;
           if (m.slideIdx === m.key && m.mode !== "listen") {
             var spk = (m.slides[m.slideIdx].who || "Hendrik").split(" ")[0];
-            var cueL = POL.DATA.meetingCueLines[Math.floor(rng() * POL.DATA.meetingCueLines.length)];
+            var cueL = state.pickFresh("meetingCues", POL.DATA.meetingCueLines);
             m.cueShown = true;
             m.cueText = POL.pickText(cueL, { who: spk });
           }
@@ -971,7 +1022,7 @@
         if (!iv) return;
         if (own) iv.ownCount++;
         iv.qIdx++;
-        if (iv.qIdx >= POL.DATA.browser.interviewQs.length) {
+        if (iv.qIdx >= ((iv.questions && iv.questions.length) || POL.DATA.browser.interviewQs.length)) {
           var gotOffer = iv.ownCount >= 1 || rng() < 0.35;
           if (gotOffer) {
             state.activeOffer = iv.job;
@@ -994,11 +1045,11 @@
         if (!state.crush || state.stalkedToday) return;
         state.stalkedToday = true;
         var col = state.findColleague(state.crush.name);
-        var rd = col.readings[Math.floor(rng() * col.readings.length)];
+        var rd = state.pickFresh("readings_" + col.first, col.readings);
         state.crush.heat = Math.min(10, state.crush.heat + 1);
         state.addMood(1.5);
         state.addMinutes(15);
-        state.addLog(POL.pickText(rd), "thought");
+        state.addLog(rd, "thought");
         emit("sound", "sweep");
         emit("update");
       },
@@ -1010,7 +1061,10 @@
         state.addMinutes(15);
         state.addMood(-1.2);
         if (state.crush) state.crush.heat = Math.min(10, state.crush.heat + 1);
-        state.addLog("b/limerencia: " + POL.pickText(post), "thought");
+        state.addLog({
+          hu: "b/limerencia: " + post.hu,
+          en: "b/limerence: " + post.en
+        }, "thought");
         if (state.forumIdx % 2 === 0) emit("popup_auto", "forum");
         emit("sound", "error");
         emit("update");
@@ -1019,7 +1073,7 @@
       openBuyerChat: function () {
         if (!state.listings.length || state.activeBuyer) return;
         var lst = state.listings[0];
-        var b = POL.DATA.browser.buyers[Math.floor(rng() * POL.DATA.browser.buyers.length)];
+        var b = state.pickFresh("buyers", POL.DATA.browser.buyers);
         state.activeBuyer = { listing: lst, buyer: b, done: false, result: "" };
         emit("update");
       },
@@ -1123,13 +1177,17 @@
         state.habits[id] = (state.habits[id] || 0) + 1;
         state.addMinutes(def.min);
         if (id === "call") {
-          var c = def.calls[Math.floor(rng() * def.calls.length)];
+          var c = state.pickFresh("care_call", def.calls);
           state.addMood(c.lift);
-          state.addLog(POL.pickText(c), c.lift > 0 ? "crumb" : "warn");
+          state.addLog(c, c.lift > 0 ? "crumb" : "warn");
         } else {
-          var pool = POL.pickText(def.lines);
+          var huArr = (def.lines && def.lines.hu) || [];
+          var enArr = (def.lines && def.lines.en) || [];
+          var idxs = [];
+          for (var li = 0; li < Math.max(huArr.length, enArr.length); li++) idxs.push(li);
+          var liPick = state.pickFresh("care_" + id, idxs);
           state.addMood(def.lift);
-          state.addLog(pool[Math.floor(rng() * pool.length)], "crumb");
+          state.addLog({ hu: huArr[liPick] || enArr[liPick] || "", en: enArr[liPick] || huArr[liPick] || "" }, "crumb");
         }
         emit("sound", "letGo");
         emit("update");
@@ -1141,8 +1199,10 @@
       startEvening: function () {
         state.clockMin = DAY_END_MIN;
         state.clockStr = "18:00";
+        state.stayResult = "";
         if (state.crush) {
           state.confrontWho = state.crush.first;
+          state.stayAsk = state.pickFresh("stayAsk", POL.DATA.stayLate.asks);
           state.view = "stay";
           state.sceneMode = "confrontation";
           emit("update");
@@ -1155,21 +1215,20 @@
         if (!state.crush) { state.startLabyrinth(); return; }
         var first = state.crush.first;
         if (stay) {
-          var arr = POL.DATA.stayLate.stayOutcomes;
-          var o = arr[Math.floor(rng() * arr.length)];
+          var o = state.pickFresh("stayOut", POL.DATA.stayLate.stayOutcomes);
           state.addMood(o.m);
           state.crush.heat = Math.min(10, Math.max(0, state.crush.heat + o.h));
           state.nextDayDebt += 3.5;
           var msg = POL.pickText(o.t, { first: first });
-          state.addLog(msg, o.m > 0 ? "crumb" : "blow");
+          state.addLog(o.t, o.m > 0 ? "crumb" : "blow", { first: first });
           emit("sound", o.m > 0 ? "crumb" : "blow");
           state.stayResult = msg;
         } else {
-          var larr = POL.DATA.stayLate.leaveOutcomes;
-          var lm = POL.pickText(larr[Math.floor(rng() * larr.length)], { first: first });
+          var lObj = state.pickFresh("leaveOut", POL.DATA.stayLate.leaveOutcomes);
+          var lm = POL.pickText(lObj, { first: first });
           state.addMood(1.5);
           state.crush.heat = Math.max(0, state.crush.heat - 1);
-          state.addLog(lm, "system");
+          state.addLog(lObj, "system", { first: first });
           emit("sound", "letGo");
           state.stayResult = lm;
         }
@@ -1177,8 +1236,7 @@
       },
 
       startLabyrinth: function () {
-        var sentPool = POL.DATA.sentimental;
-        var sent = sentPool[(state.day - 1) % sentPool.length];
+        var sent = state.pickFresh("sentimental", POL.DATA.sentimental);
         state.lab = {
           step: 0,
           trashCleared: 0,
@@ -1199,7 +1257,7 @@
           emit("sound", "step");
           if (lab.encounter && lab.encounter.type === "trash") {
             lab.trashCleared++;
-            lab.lastMsg = { hu: "egy zacskó szemét eltűnt a padlóról.", en: "cleared a bag of trash off the floor." };
+            lab.lastMsg = state.pickFresh("labTrash", POL.DATA.labTrashLines);
           }
           lab.step++;
           if (lab.step === 3) {
@@ -1212,7 +1270,7 @@
             lab.encounter = { type: rng() < 0.6 ? "trash" : "door" };
           }
         } else if (action === "keep" && lab.encounter && lab.encounter.type === "sentimental") {
-          lab.lastMsg = { hu: "visszatettem a polcra. marad.", en: "put it back on the shelf. it stays." };
+          lab.lastMsg = state.pickFresh("labKeep", POL.DATA.labKeepLines);
           lab.step = 4;
           lab.encounter = { type: "door" };
           emit("sound", "click");
@@ -1224,7 +1282,7 @@
             emit("sound", "erase");
           } else {
             state.addMood(3.5);
-            lab.lastMsg = { hu: "elment. nagyobb lett a polc.", en: "gone. the shelf looks bigger." };
+            lab.lastMsg = state.pickFresh("labBin", POL.DATA.labBinLines);
             emit("sound", "letGo");
           }
           lab.step = 4;
@@ -1259,14 +1317,17 @@
         var it = state.pile[idx];
         var stKey = it.state === "stuff" ? "shown" : it.state;
         var pool = POL.DATA.props.backstage[stKey] || POL.DATA.props.backstage.shown;
-        var line = POL.pickText(pool[box], {
+        var rawEntry = pool[box];
+        var chosen = Array.isArray(rawEntry) ? state.pickFresh("repack_" + stKey + "_" + box, rawEntry) : rawEntry;
+        var rpVars = {
           prop: POL.pickText(it.nameObj),
           for: it.forName || (POL.lang === "en" ? "someone" : "valaki"),
           first: it.forName || (POL.lang === "en" ? "someone" : "valaki")
-        });
+        };
+        var line = POL.pickText(chosen, rpVars);
         rp.lastLine = line;
         rp.done++;
-        state.addLog(line, box === "door" && it.state === "gone" ? "crumb" : "thought");
+        state.addLog(chosen, box === "door" && it.state === "gone" ? "crumb" : "thought", rpVars);
 
         if (box !== "stay") {
           state.pile.splice(idx, 1);
