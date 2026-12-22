@@ -474,6 +474,7 @@
             var sl = state.pickFresh("seedLines", POL.DATA.seedLines);
             state.addLog(sl, "crumb", { word: wordStr, first: col.first });
             state.addMood(4.5);
+            emit("fx", "crumb");
             // Plant mirror hobby (M1-45)
             if (!state.hobby && state.hobbiesDropped.indexOf(col.hobby) < 0) {
               state.plantHobby(col.hobby);
@@ -486,6 +487,7 @@
           var fl = state.pickFresh("fedLines", POL.DATA.fedLines);
           state.addLog(fl, "crumb", { word: wordStr, first: col.first });
           state.addMood(3.5);
+          emit("fx", "crumb");
           if (state.crush.heat >= 8) {
             emit("popup_auto", "heat");
           }
@@ -532,6 +534,7 @@
         state.greyGapDays = 0;
         state.addMood(-9);
         emit("sound", "blow");
+        emit("fx", "blow");
         emit("popup_auto", "reality");
         emit("update");
       },
@@ -611,6 +614,7 @@
           if (state.crush) state.crush.heat = Math.min(10, state.crush.heat + 2);
           state.setBeat("!", true);
           emit("sound", "crumb");
+          emit("fx", "crumb");
           // Drop keepsake onto heap!
           var ks = state.pickFresh("keepsakes", POL.DATA.props.keepsakes);
           state.pile.push({
@@ -637,6 +641,7 @@
           if (state.crush) state.crush.heat = Math.max(0, state.crush.heat - 2);
           state.setBeat("OH.", true);
           emit("sound", "blow");
+          emit("fx", "blow");
           state.addLog(rawLine, "blow", vars);
           state.showToast(who + " · ...", line, "heap");
         } else {
@@ -905,7 +910,7 @@
         } else {
           var heat = state.crush ? state.crush.heat : 0;
           var fresh = list.filter(function (d) { return !state.daydreamsSeen[d.id] && d.minHeat <= heat + 2; });
-          dd = fresh.length ? fresh[0] : list[Math.floor(rng() * list.length)];
+          dd = fresh.length ? fresh[Math.floor(rng() * fresh.length)] : state.pickFresh("daydreamRepeat", list);
         }
         state.daydream = {
           id: dd.id,
@@ -924,18 +929,23 @@
         var dd = state.daydream;
         if (!dd || dd.outcome) return;
         if (dd.repeat) {
-          dd.outcome = POL.t("daydreamRepeat");
+          dd.outcome = { repeat: true };
           state.addMood(0.5);
         } else {
           var ch = dd.def.choices[choiceIdx] || dd.def.choices[0];
-          dd.outcome = POL.pickText(ch.outcome);
+          dd.outcome = ch.outcome;
           state.addMood(ch.mood);
           if (state.crush) {
             state.crush.heat = Math.min(10, Math.max(0, state.crush.heat + ch.heat));
           }
           state.daydreamsSeen[dd.id] = true;
-          state.addLog(POL.pickText(dd.title) + " — " + dd.outcome, "thought");
+          state.addLog({
+            hu: (dd.title.hu || dd.title) + " — " + ch.outcome.hu,
+            en: (dd.title.en || dd.title) + " — " + ch.outcome.en
+          }, "thought");
           emit("sound", ch.heat >= 3 ? "crumb" : "sweep");
+          if (ch.heat >= 3) emit("fx", "crumb");
+          else if (ch.heat < 0) emit("fx", "blow");
         }
         emit("update");
       },

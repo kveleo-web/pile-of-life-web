@@ -10,17 +10,17 @@
       surface: "#dfd2b2",
       mid: "#8c836e",
       ink: "#141214",
-      accent: "#c41625",
+      accent: "#c8162a",
       accent2: "#3a4b3c"
     },
     vermilion: {
       id: "vermilion",
       label: { hu: "VERMILION OS (meleg retro)", en: "VERMILION OS (warm retro)" },
-      paper: "#ebe0c4",
-      surface: "#dcd0b0",
+      paper: "#efe4c8",
+      surface: "#dfd2b2",
       mid: "#807666",
       ink: "#141418",
-      accent: "#eb4c1e",
+      accent: "#f04819",
       accent2: "#1b49d4"
     },
     cobalt_crash: {
@@ -53,6 +53,16 @@
       accent: "#101012",
       accent2: "#555550"
     },
+    nocturne: {
+      id: "nocturne",
+      label: { hu: "NOCTURNE 2AM (sötét CRT)", en: "NOCTURNE 2AM (dark CRT)" },
+      paper: "#16151d",
+      surface: "#21202c",
+      mid: "#7d8299",
+      ink: "#efe6d0",
+      accent: "#ff4136",
+      accent2: "#3dd6a5"
+    },
     grey_gap: {
       id: "grey_gap",
       label: { hu: "SZÜRKE ŰR (kihűlt)", en: "GREY GAP (accent off)" },
@@ -76,14 +86,15 @@
   };
 
   POL.PALETTES = PALETTES;
-  POL.PALETTE_LIST = ["auto", "bone_crimson", "vermilion", "cobalt_crash", "amber_lcd", "ghostline"];
-  POL.SWATCH_PALETTES = ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline"];
+  POL.PALETTE_LIST = ["auto", "bone_crimson", "vermilion", "cobalt_crash", "amber_lcd", "ghostline", "nocturne"];
+  POL.SWATCH_PALETTES = ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline", "nocturne"];
   POL.SWATCH_LABELS = {
     vermilion: "VERMILION",
     bone_crimson: "HORROR",
     cobalt_crash: "COBALT 95",
     amber_lcd: "AMBER LCD",
-    ghostline: "GHOSTLINE"
+    ghostline: "GHOSTLINE",
+    nocturne: "NOCTURNE"
   };
   POL.paletteMode = "auto";
   POL.activePaletteId = "vermilion";

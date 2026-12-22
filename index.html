@@ -48,12 +48,28 @@
           <div id="desktop-icons" class="os-win-body desktop-icon-grid"></div>
         </div>
 
-        <div class="os-win">
+        <div class="os-win dossier-win">
           <div class="os-win-titlebar accent-bar">
             <span id="win-dossier-title" class="win-title-text">JEGYZET.TXT</span>
             <span class="win-controls"><span class="win-glyph">●</span></span>
           </div>
           <div id="dossier-box" class="os-win-body"></div>
+        </div>
+
+        <div class="os-win pulse-win">
+          <div class="os-win-titlebar ink-bar">
+            <span id="win-pulse-title" class="win-title-text">PULZUS.EXE</span>
+            <span class="win-controls"><span class="win-glyph">~</span></span>
+          </div>
+          <div class="os-win-body pulse-body">
+            <div class="pulse-screen">
+              <canvas id="pulse-canvas" width="196" height="66"></canvas>
+            </div>
+            <div class="pulse-stats">
+              <span id="pulse-bpm">72 BPM</span>
+              <span id="pulse-overthink">TÚLGONDOLÁS: 12%</span>
+            </div>
+          </div>
         </div>
 
         <div class="os-win cal-win">
@@ -170,7 +186,7 @@
         <span id="taskbar-active-app" class="taskbar-tab">PARANCSOK</span>
         <button type="button" id="btn-taskbar-popup" class="taskbar-mini-btn"><span id="lbl-taskbar-popup">POPUP!</span></button>
       </div>
-      <div id="taskbar-ticker" class="taskbar-ticker">PILE_OF_LIFE.OS v1.4 · 09:00</div>
+      <div id="taskbar-ticker" class="taskbar-ticker">PILE_OF_LIFE.OS v2.0 · 09:00</div>
       <div id="taskbar-swatches" class="swatch-strip"></div>
     </footer>
 
@@ -178,8 +194,8 @@
     <div id="boot-overlay" class="os-overlay boot-fullscreen">
       <div class="boot-topbar">
         <div class="menubar-left">
-          <span class="brand-mark"><span class="brand-dot pwr-led"></span>PILE OF LIFE · OS v1.4</span>
-          <span id="boot-mode-tag" class="boot-mode-tag">14 NAP · 5 BEFEJEZÉS · KÉZI PIXELART</span>
+          <span class="brand-mark"><span class="brand-dot pwr-led"></span>PILE OF LIFE · OS v2.0</span>
+          <span id="boot-mode-tag" class="boot-mode-tag">14 NAP · 5 VÉGJÁTÉK · HALVORSEN OS v2.0</span>
         </div>
         <div class="menubar-right">
           <button type="button" id="boot-btn-audio" class="menu-btn">HANG: BE</button>
@@ -200,7 +216,7 @@
           </div>
           <div class="os-win-body boot-log-body">
             <div id="boot-log-list" class="boot-log-list"></div>
-            <div id="boot-note" class="boot-sticky">FIGYELEM: a tárgyak nem oldják meg, de szép a dobozuk.</div>
+            <div id="boot-note" class="boot-sticky">MEGJEGYZÉS: a negyedik futárdoboz sem ír vissza, de legalább biztosan megjön.</div>
           </div>
         </div>
 

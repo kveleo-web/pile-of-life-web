@@ -354,12 +354,14 @@
   var BOOT_QUIPS_HU = [
     "HÁTHA...", "LEGENDA", "AKCIÓS VOLT", "THX!", "18:00?", "ÉSZREVESZI",
     "CSAK EGYET", "MAJD HOLNAP", "KÉSZ VAN", "GÉPEL...", "LÁTTA", "SZÉP DOBOZ",
-    "GYORS SYNC?", "V7_FINAL", "MÉG EGY KÁVÉ", "MARAD"
+    "GYORS SYNC?", "V7_FINAL", "MÉG EGY KÁVÉ", "MARAD", "01:42", "KÖSZI.",
+    "NINCS HELY", "LESZ MÉG"
   ];
   var BOOT_QUIPS_EN = [
     "IN CASE...", "LEGEND", "ON SALE", "THX!", "18:00?", "NOTICED",
     "JUST ONE", "TOMORROW", "IT'S FINE", "TYPING...", "SEEN", "NICE BOX",
-    "QUICK SYNC?", "V7_FINAL", "MORE COFFEE", "STAYS"
+    "QUICK SYNC?", "V7_FINAL", "MORE COFFEE", "STAYS", "01:42", "NOTED.",
+    "LOW SPACE", "ONE MORE"
   ];
 
   function drawBoot(ctx, w, h, pal, tick, bootState) {
@@ -371,51 +373,38 @@
       px(ctx, 0, 0, w, h, ink);
     }
 
-    // Drifting minimalist pixel clouds across mid-sky
-    for (var cl = 0; cl < 2; cl++) {
-      var cx = ((cl * 260 + (tick >> 1)) % (w + 90)) - 60;
-      var cy = cl === 0 ? 116 : 92;
-      px(ctx, cx, cy, 34, 4, paper);
-      px(ctx, cx + 6, cy - 4, 20, 4, paper);
+    // Distant blinking red aviation beacons on flanking skyline antennas
+    if (tick % 12 < 6) {
+      px(ctx, 130, 92, 3, 3, accLit);
+      px(ctx, 414, 87, 3, 3, accLit);
     }
 
-    // Subtle twinkling stars in upper sky
-    for (var s = 0; s < 22; s++) {
+    // Subtle twinkling stars in quiet upper sky
+    for (var s = 0; s < 24; s++) {
       var sx = (hash(s * 5.7) * (w - 20)) | 0;
       var sy = (hash(s * 9.1) * 90) | 0;
-      if ((s + (tick >> 2)) % 6 === 0) {
+      if ((s + (tick >> 2)) % 7 === 0) {
         px(ctx, sx, sy, 2, 2, s % 4 === 0 ? accLit : paper);
       }
     }
 
-    // Blinking prompt on cozy far-left CRT desk silhouette (2x coords: x 28..76, y 172..202)
-    if (tick % 10 < 5) {
-      drawPixelText(ctx, ">_", 32, 184, paper, 1);
-    } else {
-      px(ctx, 32, 192, 18, 2, accLit);
-    }
-
-    // Subtle rising steam above left mug
-    var mstY = 194 - (tick % 12);
-    px(ctx, 92 + ((tick >> 2) & 1), mstY, 2, 4, paper);
-
-    // Sweeping spotlight cone over the right stage platform
-    var spotTipX = 360 + ((Math.sin(tick * 0.08) * 26) | 0);
-    for (var ly = 0; ly < 236; ly += 2) {
+    // Subtle dotted spotlight beam sweeping softly over the right foreground staging shoulder
+    var spotTipX = 362 + ((Math.sin(tick * 0.08) * 24) | 0);
+    for (var ly = 0; ly < 236; ly += 3) {
       var fr = ly / 236;
-      var cxL = 374 + (spotTipX - 374) * fr;
-      var hw = 10 + 72 * fr;
-      if ((ly & 3) === 0) {
-        ditherRect(ctx, (cxL - hw) | 0, ly, (hw * 2) | 0, 1, paper, surf, 1);
-      }
+      var cxL = 372 + (spotTipX - 372) * fr;
+      var hw = 10 + 78 * fr;
       px(ctx, (cxL - hw) | 0, ly, 1, 1, accLit);
       px(ctx, (cxL + hw) | 0, ly, 1, 1, accLit);
     }
 
-    // Interactive living prop tower on the right stage floor (x 278..452, base y=232)
+    // Interactive living prop tower on the right foreground shoulder (slots 306, 358, 412; base y=234)
     var pile = bs.pile || [];
+    if (pile.length) {
+      ditherRect(ctx, 276, 232, 178, 5, ink, surf, 6);
+    }
     var wobble = pile.length >= 7 ? Math.round(Math.sin(tick * 0.35) * Math.min(3, (pile.length - 6))) : 0;
-    var slots = [308, 356, 404];
+    var slots = [306, 358, 412];
     var colH = [0, 0, 0];
     var topPos = null;
     for (var pi = 0; pi < pile.length; pi++) {
@@ -427,11 +416,11 @@
       for (var tc = 0; tc < slots.length; tc++) {
         if (colH[tc] + 20 < colH[best]) best = tc;
       }
-      var jitter = ((hash(pi * 23.1) * 14) | 0) - 7;
+      var jitter = ((hash(pi * 23.1) * 12) | 0) - 6;
       var dropY = (typeof item === "object" && item.dropY) ? (item.dropY | 0) : 0;
       var tierFactor = Math.max(0, (colH[best] / 36));
       var ix = (slots[best] - (dims[0] >> 1) + jitter + ((wobble * tierFactor) | 0)) | 0;
-      var iy = Math.max(40, 232 - colH[best] - dims[1] - dropY);
+      var iy = Math.max(40, 234 - colH[best] - dims[1] - dropY);
       drawItemSprite(ctx, kind, ix, iy, pal, {});
       if (pi === pile.length - 1 || !topPos || iy < topPos.y) {
         topPos = { x: ix + (dims[0] >> 1), y: iy };
@@ -445,30 +434,28 @@
     if (activeQuip) {
       var bw = Math.max(54, activeQuip.length * 6 + 14);
       var bxQ = bs.quip && topPos
-        ? Math.max(200, Math.min(w - bw - 8, topPos.x - (bw >> 1)))
-        : 184;
+        ? Math.max(210, Math.min(w - bw - 8, topPos.x - (bw >> 1)))
+        : 174;
       var byQ = bs.quip && topPos
         ? Math.max(82, topPos.y - 22)
-        : 112;
+        : 122;
       box(ctx, bxQ, byQ, bw, 17, paper, ink);
       px(ctx, bxQ + 1, byQ + 1, 3, 15, acc);
       px(ctx, bxQ + (bw >> 1), byQ + 17, 4, 4, ink);
       drawPixelText(ctx, activeQuip, bxQ + (bw >> 1) + 2, byQ + 5, ink, 1, "center");
     }
 
-    // Chunky 3D Playful Title Logo ("PILE OF LIFE") in open upper-left sky!
+    // Chunky 3D Playful Title Logo ("PILE OF LIFE") in quiet upper-left night sky!
     var titleTxt = "PILE OF LIFE";
     var baseX = 24;
     var baseY = 23;
     var tScale = 3;
     var stepW = 6 * tScale;
-    // Retro corner frame around title block
     px(ctx, 12, 10, 14, 3, accLit); px(ctx, 12, 10, 3, 14, accLit);
     px(ctx, 276, 10, 14, 3, accLit); px(ctx, 287, 10, 3, 14, accLit);
-    // Top rule + pill version tag (clear of E!)
     px(ctx, 24, 14, 214, 2, accLit);
     box(ctx, 244, 7, 34, 13, acc, paper);
-    drawPixelText(ctx, "V1.4", 261, 10, paper, 1, "center");
+    drawPixelText(ctx, "V2.0", 261, 10, paper, 1, "center");
 
     for (var ti = 0; ti < titleTxt.length; ti++) {
       var ch = titleTxt[ti];
@@ -476,25 +463,20 @@
       var bounce = Math.round(Math.sin(tick * 0.24 + ti * 0.52));
       var lx = baseX + ti * stepW;
       var lyC = baseY + bounce;
-      // Solid drop shadow + vibrant accent layer + crisp paper foreground
       drawPixelText(ctx, ch, lx + 4, lyC + 4, ink, tScale);
       drawPixelText(ctx, ch, lx + 2, lyC + 2, accLit, tScale);
       drawPixelText(ctx, ch, lx, lyC, paper, tScale);
     }
 
-    // Crisp subtitle ribbon beneath logo
+    // Crisp subtitle ribbon beneath logo (no extra cluttered KATT badge below!)
     var subStr = POL.lang === "en" ? "BURNOUT · HOARDING · LIMERENCE" : "KIÉGÉS · HALMOZÁS · LIMERENCIA";
     box(ctx, 22, 54, 222, 18, ink, paper);
     px(ctx, 24, 56, 4, 14, accLit);
     drawPixelText(ctx, subStr, 34, 60, paper, 1);
-
-    // Subtle terminal chip bottom-left corner next to desk
-    box(ctx, 14, 80, 114, 18, ink, accLit);
-    drawPixelText(ctx, POL.lang === "en" ? "CLICK STAGE +PROP" : "KATT: +1 DOBOZ!", 71, 86, paper, 1, "center");
   }
 
   // ============================================================
-  // DESK & LIVING PILE SCENE (with live wall clock, sky, CRT & spotlight rig)
+  // DESK & LIVING PILE SCENE (native 440x236 exact alignment!)
   // ============================================================
   function drawDesk(ctx, w, h, pal, state, tick) {
     var ink = pal.ink, paper = pal.paper, surf = pal.surface, acc = pal.accent;
@@ -506,52 +488,55 @@
       px(ctx, 0, 0, w, h, surf);
     }
 
-    // Live sky animation inside left window (evening moon+rain vs daytime cloud)
+    // Live sky & skyline beacon inside left window (14..152, 16..124)
+    if (tick % 12 < 6) {
+      px(ctx, 53, 36, 3, 3, acc === ink ? paper : acc);
+    }
     if (isEvening) {
-      box(ctx, 124, 24, 12, 12, paper, ink);
-      px(ctx, 128, 24, 8, 8, ink);
+      box(ctx, 126, 22, 12, 12, paper, ink);
+      px(ctx, 130, 22, 8, 8, ink);
       for (var rn = 0; rn < 14; rn++) {
         var rx = 18 + ((rn * 23 + tick * 2) % 126);
-        var ry = 60 + ((rn * 17 + tick * 6) % 58);
+        var ry = 56 + ((rn * 17 + tick * 6) % 62);
         px(ctx, rx, ry, 1, 5, paper);
       }
     } else {
       var clX = 20 + ((tick >> 1) % 98);
-      px(ctx, clX, 62, 22, 4, paper);
-      px(ctx, clX + 4, 58, 12, 4, paper);
+      px(ctx, clX, 60, 24, 4, paper);
+      px(ctx, clX + 4, 56, 14, 4, paper);
     }
 
-    // Live animated hands on the round wall clock (2x coords: cx=328, cy=40)
+    // Live animated hands on the round wall clock (centered EXACTLY at 328, 40)
     var hr = ((min / 60) % 12);
     var mn = min % 60;
     var hrAng = (hr / 12) * Math.PI * 2 - Math.PI / 2;
     var mnAng = (mn / 60) * Math.PI * 2 - Math.PI / 2;
     drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(hrAng) * 7), 40 + Math.round(Math.sin(hrAng) * 7), ink);
-    drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(mnAng) * 10), 40 + Math.round(Math.sin(mnAng) * 10), acc === ink ? ink : acc);
+    drawLine(ctx, 328, 40, 328 + Math.round(Math.cos(mnAng) * 11), 40 + Math.round(Math.sin(mnAng) * 11), acc === ink ? ink : acc);
     px(ctx, 327, 39, 3, 3, ink);
 
-    // Live CRT screen inside monitor (Ping "!" / Meeting "CALL" / Mail "MAIL" / idle cursor)
+    // Live CRT screen inside monitor (opening: 44..116, 92..152 -> center x=80)
     if (state.pendingPing && (tick % 10 < 5)) {
-      box(ctx, 62, 120, 26, 13, acc, paper);
-      drawPixelText(ctx, "!", 75, 123, paper, 1, "center");
+      box(ctx, 67, 114, 26, 13, acc, paper);
+      drawPixelText(ctx, "!", 80, 117, paper, 1, "center");
     } else if (state.pendingMeeting && (tick % 10 < 5)) {
-      box(ctx, 56, 120, 38, 13, ink, paper);
-      drawPixelText(ctx, "CALL", 75, 123, paper, 1, "center");
+      box(ctx, 61, 114, 38, 13, ink, paper);
+      drawPixelText(ctx, "CALL", 80, 117, paper, 1, "center");
     } else if (state.pendingMail && (tick % 12 < 6)) {
-      box(ctx, 56, 120, 38, 13, acc, paper);
-      drawPixelText(ctx, "MAIL", 75, 123, paper, 1, "center");
+      box(ctx, 61, 114, 38, 13, acc, paper);
+      drawPixelText(ctx, "MAIL", 80, 117, paper, 1, "center");
     } else if (tick % 8 < 4) {
-      drawPixelText(ctx, ">_", 52, 124, paper, 1);
+      drawPixelText(ctx, ">_", 52, 122, paper, 1);
     }
 
-    // Subtle rising pixel steam above the coffee mug
+    // Subtle rising pixel steam above the coffee mug (origin 182, 146)
     if (!isCollapsed) {
-      var stY = 142 - (tick % 14);
-      px(ctx, 184 + ((tick >> 2) & 1), stY, 1, 3, paper);
-      px(ctx, 190 - ((tick >> 2) & 1), stY + 5, 1, 3, ink);
+      var stY = 144 - (tick % 14);
+      px(ctx, 181 + ((tick >> 2) & 1), stY, 2, 3, paper);
+      px(ctx, 186 - ((tick >> 2) & 1), stY + 5, 2, 3, ink);
     }
 
-    // Fluid 5-tier Desk Plant (lush monstera vs drooping wilted plant)
+    // 3-ink Desk Plant (lush monstera vs drooping wilted plant)
     var plantKey = state.tier <= 1 ? "sp_plant_wilted" : "sp_plant_lush";
     drawArt(ctx, plantKey, 196, 114, 56, 68, pal);
 
@@ -678,10 +663,10 @@
       px(ctx, 0, 0, w, h, ink);
     }
 
-    // Subtle eerie pinpoint eye glint pulse
+    // Subtle eerie pinpoint eye glint pulse (aligned to 440x236 eyes at 206,84 & 234,84)
     if (tick % 16 < 4) {
-      px(ctx, 209, 86, 2, 2, acc === ink ? paper : acc);
-      px(ctx, 229, 86, 2, 2, acc === ink ? paper : acc);
+      px(ctx, 207, 83, 3, 3, acc === ink ? paper : acc);
+      px(ctx, 235, 83, 3, 3, acc === ink ? paper : acc);
     }
 
     // Stark bottom prompt strip
@@ -693,7 +678,7 @@
   }
 
   // ============================================================
-  // MEETING SCENE (M1-43 with fluid colleague manga busts!)
+  // MEETING SCENE (M1-43 with 8 unique colleague busts!)
   // ============================================================
   function drawMeeting(ctx, w, h, pal, state, tick) {
     var ink = pal.ink, paper = pal.paper, surf = pal.surface, mid = pal.mid, acc = pal.accent, acc2 = pal.accent2;
@@ -772,7 +757,7 @@
     drawPixelText(ctx, capLine1, 18, 200, m.cueShown && m.mode !== "listen" ? acc : ink, 1);
     if (capLine2) drawPixelText(ctx, capLine2, 18, 212, ink, 1);
 
-    // Right 2x3 camera tiles with fluid colleague busts!
+    // Right 2x3 camera tiles with all 8 unique colleague busts!
     var people = ["me"].concat(m.cast || []).slice(0, 6);
     for (var ti = 0; ti < people.length; ti++) {
       var who = people[ti];
@@ -789,7 +774,7 @@
         var colIdx = 0;
         var colList = (POL.DATA && POL.DATA.crushes) || [];
         for (var ci = 0; ci < colList.length; ci++) {
-          if (colList[ci].name === who) { colIdx = ci % 6; break; }
+          if (colList[ci].name === who) { colIdx = ci % 8; break; }
         }
         drawArt(ctx, "col_" + colIdx, tx + 2, ty + 2, 68, 52, pal);
       }
@@ -812,7 +797,7 @@
   }
 
   // ============================================================
-  // 8 FLUID DAYDREAM VIGNETTES (M1-44)
+  // 12 DAYDREAM VIGNETTES (M1-44)
   // ============================================================
   function drawDaydream(ctx, w, h, pal, state, tick) {
     var ink = pal.ink, paper = pal.paper, acc = pal.accent;
@@ -822,7 +807,7 @@
       px(ctx, 0, 0, w, h, paper);
     }
 
-    // Subtle atmospheric pixel animations
+    // Subtle atmospheric pixel animations for all 12 daydreams
     if (id === "awning" || id === "tram") {
       for (var r = 0; r < 22; r++) {
         px(ctx, (r * 31 + tick * 3) % w, (r * 23 + tick * 8) % h, 1, 5, paper);
@@ -832,7 +817,27 @@
       px(ctx, 200 + ((tick >> 2) & 1), 120 - st, 2, 5, paper);
       px(ctx, 232 - ((tick >> 2) & 1), 128 - st, 2, 5, paper);
     } else if (id === "bar" || id === "toast") {
-      if (tick % 6 < 3) px(ctx, 218, 134, 3, 3, acc);
+      if (tick % 6 < 3) px(ctx, 218, 114, 4, 4, acc === ink ? paper : acc);
+    } else if (id === "rooftop") {
+      if (tick % 12 < 6) {
+        px(ctx, 82, 56, 3, 3, acc === ink ? paper : acc);
+        px(ctx, 356, 62, 3, 3, paper);
+      }
+      for (var rs = 0; rs < 8; rs++) {
+        if ((rs + (tick >> 2)) % 4 === 0) {
+          px(ctx, 20 + rs * 54, 14 + (rs % 3) * 14, 2, 2, paper);
+        }
+      }
+    } else if (id === "bookstore") {
+      for (var br = 0; br < 14; br++) {
+        px(ctx, 130 + ((br * 19 + tick * 2) % 180), 26 + ((br * 17 + tick * 7) % 140), 1, 6, paper);
+      }
+    } else if (id === "airport") {
+      if (tick % 8 < 4) px(ctx, 366, 46, 8, 4, acc === ink ? paper : acc);
+      if (tick % 14 < 7) px(ctx, 78, 128, 4, 2, acc === ink ? paper : acc);
+    } else if (id === "elevator") {
+      if (tick % 18 < 14) px(ctx, 148, 16, 144, 4, paper);
+      if (tick % 10 < 5) px(ctx, 394, 108, 6, 4, acc === ink ? paper : acc);
     }
 
     // Crisp title badge
@@ -847,7 +852,7 @@
   }
 
   // ============================================================
-  // 1-BIT DUNGEON ROOM LABYRINTH (fluid cluttered corridor + lantern)
+  // 1-BIT DUNGEON ROOM LABYRINTH (native 440x236 corridor + lantern)
   // ============================================================
   function drawLabyrinth(ctx, w, h, pal, state, tick) {
     var ink = pal.ink, paper = pal.paper, acc = pal.accent;
@@ -855,10 +860,10 @@
       px(ctx, 0, 0, w, h, paper);
     }
 
-    // Subtle warm lantern flame flicker pulse on left
+    // Warm lantern flame flicker pulse on left (aligned to native 440x236 lantern at 72,170)
     if (tick % 6 < 3) {
-      px(ctx, 73, 178, 2, 4, paper);
-      px(ctx, 71, 180, 6, 2, acc === ink ? paper : acc);
+      px(ctx, 71, 166, 3, 6, paper);
+      px(ctx, 68, 169, 8, 3, acc === ink ? paper : acc);
     }
 
     var lab = state.lab || { step: 0, item: null };
@@ -892,7 +897,7 @@
   }
 
   // ============================================================
-  // 5 FLUID ENDING TABLEAUX (M1-48)
+  // 5 ENDING TABLEAUX (M1-48)
   // ============================================================
   function drawEnding(ctx, w, h, pal, state) {
     var ink = pal.ink, paper = pal.paper, acc = pal.accent;
@@ -921,14 +926,13 @@
       px(ctx, 0, 0, w, h, ink);
     }
 
-    // Clean framed caption ribbon at bottom
     box(ctx, 18, h - 28, w - 36, 20, ink, paper);
     px(ctx, 20, h - 26, 4, 16, acc === ink ? paper : acc);
     drawPixelText(ctx, banner, w >> 1, h - 21, paper, 1, "center");
   }
 
   // ============================================================
-  // FLUID PROTAGONIST PORTRAIT (112x112, 4 emotional states!)
+  // PROTAGONIST PORTRAIT (72x72 -> 112x112, 4 emotional states!)
   // ============================================================
   function drawPortrait(ctx, w, h, pal, state, tick) {
     var ink = pal.ink, acc = pal.accent;
@@ -948,26 +952,23 @@
       ditherRect(ctx, 0, 0, w, h, pal.surface, pal.mid, 3);
     }
 
-    // Subtle floating pixel sparkle when crush is glowing
     if (isHot && !isGrey && !isDead) {
       var hy = 12 - (tick % 8);
       px(ctx, 94, hy, 2, 6, acc);
       px(ctx, 92, hy + 2, 6, 2, acc);
     }
 
-    // Subtle horizontal glitch slice when burned out / wired
     if (isWired && (tick % 18 === 0)) {
       var gy = 26 + ((tick * 13) % 56);
       px(ctx, 0, gy, w, 2, acc);
     }
 
-    // Crisp corner brackets
     px(ctx, 2, 2, 8, 2, ink); px(ctx, 2, 2, 2, 8, ink);
     px(ctx, w - 10, 2, 8, 2, ink); px(ctx, w - 4, 2, 2, 8, ink);
   }
 
   // ============================================================
-  // FLUID WIN95 BLUE/WHITE CRYING SKULL FOR ERROR POPUPS
+  // WIN95 BLUE/WHITE CRYING SKULL FOR ERROR POPUPS
   // ============================================================
   function drawSkullPopup(canvas) {
     if (!canvas) return;
@@ -989,12 +990,12 @@
   }
 
   // ============================================================
-  // CRUSH DOSSIER MINI BUST (68x56)
+  // COLLEAGUE BUST (supports all 8 unique busts: col_0 .. col_7)
   // ============================================================
   function drawColleagueBust(ctx, w, h, pal, colIdx, heat, tick) {
     var ink = pal.ink, paper = pal.paper, acc = pal.accent;
     px(ctx, 0, 0, w, h, paper);
-    var idx = ((colIdx || 0) % 6 + 6) % 6;
+    var idx = ((colIdx || 0) % 8 + 8) % 8;
     if (!drawArt(ctx, "col_" + idx, 0, 0, w, h, pal)) {
       ditherRect(ctx, 0, 0, w, h, paper, pal.mid, 3);
     }
@@ -1002,7 +1003,6 @@
       px(ctx, w - 12, 6, 2, 6, acc === ink ? paper : acc);
       px(ctx, w - 14, 8, 6, 2, acc === ink ? paper : acc);
     }
-    // Tiny viewfinder corners
     px(ctx, 1, 1, 6, 2, ink); px(ctx, 1, 1, 2, 6, ink);
     px(ctx, w - 7, 1, 6, 2, ink); px(ctx, w - 3, 1, 2, 6, ink);
     px(ctx, 1, h - 3, 6, 2, ink); px(ctx, 1, h - 7, 2, 6, ink);
@@ -1031,6 +1031,74 @@
     px(ctx, w - 10, 2, 8, 2, ink); px(ctx, w - 4, 2, 2, 8, ink);
   }
 
+  // ============================================================
+  // MINI PROP THUMBNAIL (for Cartgrave, Scentvault, Heap, Repack cards)
+  // ============================================================
+  function drawPropThumb(ctx, w, h, itemKey, pal, gone) {
+    px(ctx, 0, 0, w, h, pal.paper);
+    ditherRect(ctx, 0, 0, w, h, pal.paper, pal.surface || pal.paper, 4);
+    var key = ITEM_MAP[itemKey] || "sp_carton";
+    var rec = rawRoles[key];
+    if (!rec) {
+      box(ctx, 6, 8, w - 12, h - 16, gone ? pal.mid : (pal.surface || pal.paper), pal.ink);
+      return;
+    }
+    var maxW = w - 6, maxH = h - 6;
+    var scale = Math.min(maxW / rec.w, maxH / rec.h);
+    var dw = Math.max(8, Math.round(rec.w * scale));
+    var dh = Math.max(8, Math.round(rec.h * scale));
+    var ox = Math.floor((w - dw) / 2);
+    var oy = Math.floor((h - dh) / 2);
+    drawArt(ctx, key, ox, oy, dw, dh, pal, { gone: !!gone });
+  }
+
+  // ============================================================
+  // LIVE CRT OSCILLOSCOPE (PULZUS.EXE left-rail widget!)
+  // ============================================================
+  function drawPulse(ctx, w, h, pal, state, tick) {
+    var acc = (pal.accent === pal.ink) ? "#efe6d0" : pal.accent;
+    var lineCol = state.greyGap ? "#8c8c88" : (state.tier <= 1 ? "#ff4136" : acc);
+    px(ctx, 0, 0, w, h, "#0d0c12");
+    // Dim CRT graticule grid
+    ctx.fillStyle = "rgba(239, 230, 208, 0.10)";
+    for (var gx = 16; gx < w; gx += 16) ctx.fillRect(gx, 0, 1, h);
+    for (var gy = 11; gy < h; gy += 11) ctx.fillRect(0, gy, w, 1);
+
+    var heat = state.crush ? state.crush.heat : 0;
+    var stress = state.greyGap ? 0.18 : Math.min(1.5, 0.35 + heat * 0.08 + (4 - (state.tier || 3)) * 0.18);
+    var period = Math.max(18, Math.round(44 - heat * 1.8 - (4 - (state.tier || 3)) * 2.5));
+    var midY = (h >> 1) + 2;
+    var prevY = midY;
+    var scanX = (tick * 4) % w;
+
+    for (var x = 0; x < w; x++) {
+      var phase = ((x + tick * 2) % period) / period;
+      var dy = 0;
+      if (state.greyGap) {
+        dy = Math.round(Math.sin((x + tick) * 0.12) * 1.5);
+      } else if (phase > 0.18 && phase < 0.24) {
+        dy = -Math.round(3 * stress);
+      } else if (phase >= 0.24 && phase < 0.28) {
+        dy = Math.round(4 * stress);
+      } else if (phase >= 0.28 && phase < 0.34) {
+        dy = -Math.round(13 * stress);
+      } else if (phase >= 0.34 && phase < 0.40) {
+        dy = Math.round(7 * stress);
+      } else if (phase >= 0.50 && phase < 0.62) {
+        dy = -Math.round(Math.sin(((phase - 0.50) / 0.12) * Math.PI) * 3.5 * stress);
+      }
+      var y = Math.max(3, Math.min(h - 4, midY + dy));
+      // Subtle dim tail behind scan head
+      var dist = (scanX - x + w) % w;
+      var col = dist < 10 ? "#efe6d0" : (dist < 42 ? lineCol : "rgba(239, 230, 208, 0.35)");
+      var y0 = Math.min(prevY, y), y1 = Math.max(prevY, y);
+      px(ctx, x, y0, 1, y1 - y0 + 1, col);
+      prevY = y;
+    }
+    // Glowing lead scan pixel dot
+    px(ctx, scanX - 1, Math.max(2, prevY - 1), 3, 3, "#efe6d0");
+  }
+
   POL.PixelArt = {
     drawBoot: drawBoot,
     drawDesk: drawDesk,
@@ -1045,6 +1113,8 @@
     drawSkullPopup: drawSkullPopup,
     drawPixelText: drawPixelText,
     drawItemSprite: drawItemSprite,
+    drawPropThumb: drawPropThumb,
+    drawPulse: drawPulse,
     ditherRect: ditherRect
   };
 })();

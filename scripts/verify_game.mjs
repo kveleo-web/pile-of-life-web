@@ -209,29 +209,34 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, "js/art_atlas.js"), "utf8"), san
 const requiredArt = [
   "portrait_calm", "portrait_crush", "portrait_wired", "portrait_grey",
   "boot", "desk_bg", "confront", "labyrinth_bg",
-  "col_0", "col_1", "col_2", "col_3", "col_4", "col_5",
+  "col_0", "col_1", "col_2", "col_3", "col_4", "col_5", "col_6", "col_7",
   "sp_carton", "sp_boots", "sp_perfume", "sp_greentop", "sp_ringlight", "sp_book",
   "sp_plant_lush", "sp_plush", "sp_swan", "sp_scarf", "sp_keyboard", "sp_bag",
   "sp_plant_wilted", "sp_coffee_lid", "sp_postit", "sp_lamp", "sp_labelmaker", "sp_skull",
   "dd_espresso", "dd_awning", "dd_tram", "dd_bar",
   "dd_kitchen", "dd_balcony", "dd_toast", "dd_flat",
+  "dd_rooftop", "dd_bookstore", "dd_airport", "dd_elevator",
   "end_collapse_hot", "end_they_leave", "end_new_job", "end_enough"
 ];
 const atlasKeys = Object.keys(POL.ART_B64 || {});
 const missingArt = requiredArt.filter((k) => !POL.ART_B64 || !POL.ART_B64[k]);
 if (missingArt.length) fail(`Missing art atlas keys: ${missingArt.join(", ")}`);
-console.log(`PASS: Fluid art atlas verified (${atlasKeys.length} assets present).`);
+console.log(`PASS: 3-ink pixel art atlas verified (${atlasKeys.length} assets present).`);
 
-// 8. Content arsenal richness, bilingual quality & zero clinical jargon
+// 8. Content arsenal richness, bilingual quality, NOCTURNE palette & zero banned badge/jargon
 const D = POL.DATA;
 const minChecks = [
-  ["pingThreads", D.pingThreads && D.pingThreads.length, 20],
-  ["postboxMails", D.postboxMails && D.postboxMails.length, 10],
+  ["pingThreads", D.pingThreads && D.pingThreads.length, 30],
+  ["postboxMails", D.postboxMails && D.postboxMails.length, 16],
   ["meetings", D.meetings && D.meetings.length, 7],
+  ["daydreams", D.daydreams && D.daydreams.length, 12],
+  ["cartgrave", D.browser.cartgrave && D.browser.cartgrave.length, 10],
+  ["scentvault", D.browser.scentvault && D.browser.scentvault.length, 7],
+  ["jobs", D.browser.jobs && D.browser.jobs.length, 6],
   ["threadbare", D.browser.threadbare && D.browser.threadbare.length, 14],
   ["buyers", D.browser.buyers && D.browser.buyers.length, 6],
   ["sentimental", D.sentimental && D.sentimental.length, 10],
-  ["errorPopups", D.errorPopups && D.errorPopups.length, 12],
+  ["errorPopups", D.errorPopups && D.errorPopups.length, 18],
   ["morningLines", D.morningLines && D.morningLines.length, 10],
   ["memos.calm", D.memos && D.memos.calm && D.memos.calm.length, 6],
   ["memos.wired", D.memos && D.memos.wired && D.memos.wired.length, 4],
@@ -245,8 +250,24 @@ for (const [label, got, min] of minChecks) {
     fail(`Content pool ${label} too small: got ${got}, expected >= ${min}`);
   }
 }
+for (const dd of D.daydreams) {
+  if (!dd.choices || dd.choices.length < 3) {
+    fail(`Daydream ${dd.id} expected >= 3 choices, got ${dd.choices && dd.choices.length}`);
+  }
+  if (!POL.ART_B64["dd_" + dd.id]) {
+    fail(`Daydream ${dd.id} missing matching art asset dd_${dd.id}`);
+  }
+}
 if (!D.pingThreads[0] || D.pingThreads[0].id !== "handover_jonas") {
   fail(`Expected pingThreads[0].id === "handover_jonas" for confront demo, got ${D.pingThreads[0] && D.pingThreads[0].id}`);
+}
+if (!POL.PALETTES.nocturne || !POL.SWATCH_PALETTES.includes("nocturne")) {
+  fail("Missing NOCTURNE palette in POL.PALETTES or POL.SWATCH_PALETTES");
+}
+const indexHtmlSrc = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const i18nSrc = fs.readFileSync(path.join(ROOT, "js/i18n.js"), "utf8");
+if (/HAND PIXEL ART|KÉZI PIXELART/i.test(indexHtmlSrc) || /HAND PIXEL ART|KÉZI PIXELART/i.test(i18nSrc)) {
+  fail("Banned 'HAND PIXEL ART' / 'KÉZI PIXELART' badge text still present in index.html or js/i18n.js");
 }
 for (const stKey of ["waiting", "gone", "shown", "crumb", "keepsake"]) {
   for (const box of ["memory", "door", "resell", "stay"]) {
@@ -286,7 +307,7 @@ function walkData(node, trail) {
   }
 }
 walkData(D, "");
-console.log("PASS: Content volume, bilingual parity, backstage arrays, and jargon checks passed.");
+console.log("PASS: Content volume (v2.0), NOCTURNE theme, banned-badge removal, daydreams, and jargon checks passed.");
 
 // 9. Canvas FONT glyph & bullet length checks
 const pixelArtSrc = fs.readFileSync(path.join(ROOT, "js/pixel_art.js"), "utf8");
@@ -340,10 +361,10 @@ for (const [src, name] of [
   [appSrc, "BOOT_DROP_QUIPS_EN"],
 ]) {
   const arr = extractStringArray(src, name);
-  if (arr.length < 16) fail(`Expected ${name} length >= 16, got ${arr.length}`);
+  if (arr.length < 20) fail(`Expected ${name} length >= 20, got ${arr.length}`);
   arr.forEach((q, idx) => checkCanvasText(q, `${name}[${idx}]`));
 }
-console.log("PASS: Canvas FONT glyph coverage, meeting bullet lengths, and boot quips verified.");
+console.log("PASS: Canvas FONT glyph coverage, meeting bullet lengths, and 20x boot quips verified.");
 
 // 10. Multi-seed Day 1/2 variety check + repack state smoke test
 POL.lang = "hu";

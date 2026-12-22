@@ -15,11 +15,13 @@
   ];
   var BOOT_DROP_QUIPS_HU = [
     "HÁTHA!", "AKCIÓS VOLT", "JÓL ÁLL", "MAJD HOLNAP", "SZÉP DOBOZ", "ÉSZREVESZI?", "CSAK EGYET!", "JÓ LESZ MÉG",
-    "BONTATLAN", "ELFÉR MÉG", "UTOLSÓ DB", "KÁVÉ MELLÉ", "LEGENDA", "CSAK KÉK", "SZOMBATON?", "MEGÉRKEZETT"
+    "BONTATLAN", "ELFÉR MÉG", "UTOLSÓ DB", "KÁVÉ MELLÉ", "LEGENDA", "CSAK KÉK", "SZOMBATON?", "MEGÉRKEZETT",
+    "MÉG EGY", "NEM BÁNTAM", "ÚJ DOBOZ", "JÓ A FÉNYE"
   ];
   var BOOT_DROP_QUIPS_EN = [
     "IN CASE!", "ON SALE", "FITS ME", "TOMORROW", "NICE BOX", "NOTICED?", "JUST ONE!", "GOOD BACKUP",
-    "UNOPENED", "STILL FITS", "LAST ONE", "DESK VIBE", "LEGEND", "NICE COLOR", "SATURDAY?", "DELIVERED"
+    "UNOPENED", "STILL FITS", "LAST ONE", "DESK VIBE", "LEGEND", "NICE COLOR", "SATURDAY?", "DELIVERED",
+    "ONE MORE", "NO REGRETS", "FRESH BOX", "GOOD LIGHT"
   ];
 
   var bootState = {
@@ -128,7 +130,7 @@
       var keys = ["bootLog1", "bootLog2", "bootLog3", "bootLog4", "bootLog5"];
       var shown = Math.min(keys.length, Math.max(1, bootState.logShown));
       logList.innerHTML = keys.slice(0, shown).map(function (k, idx) {
-        var warn = idx === 4 ? " warn" : "";
+        var warn = (idx === 1 || idx === 4) ? " warn" : "";
         return '<div class="boot-log-line' + warn + '">' + POL.UI.esc(POL.t(k)) + '</div>';
       }).join("");
     }
@@ -136,11 +138,13 @@
     // Live STÍLUS.CFG palette selector
     var vibeList = document.getElementById("boot-vibe-list");
     if (vibeList) {
-      var swatches = POL.SWATCH_PALETTES || ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline"];
+      var swatches = POL.SWATCH_PALETTES || ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline", "nocturne"];
       var rows = swatches.map(function (id) {
         var p = POL.PALETTES[id];
         var active = (POL.paletteMode === id || (POL.paletteMode === "auto" && POL.activePaletteId === id)) ? " active" : "";
-        var chipBg = id === "amber_lcd" ? p.paper : (id === "ghostline" ? "linear-gradient(135deg,#f4f3ec 50%,#101012 50%)" : p.accent);
+        var chipBg = id === "amber_lcd" ? p.paper
+          : (id === "ghostline" ? "linear-gradient(135deg,#f4f3ec 50%,#101012 50%)"
+          : (id === "nocturne" ? "linear-gradient(135deg,#16151d 55%,#ff4136 55%)" : p.accent));
         return '<button type="button" class="vibe-btn' + active + '" data-palette-pick="' + id + '">' +
           '<span>' + POL.UI.esc(POL.SWATCH_LABELS[id] || id) + '</span>' +
           '<span class="vibe-chip" style="background:' + chipBg + ';border-color:' + p.ink + ';"></span>' +
@@ -205,6 +209,16 @@
     if (wDesk) wDesk.textContent = POL.t("winDesktop");
     var wDoss = document.getElementById("win-dossier-title");
     if (wDoss) wDoss.textContent = state.crush ? POL.t("winDossier") : POL.t("winMemo");
+    var wPulse = document.getElementById("win-pulse-title");
+    if (wPulse) wPulse.textContent = POL.t("winPulse");
+    var pBpm = document.getElementById("pulse-bpm");
+    var pOver = document.getElementById("pulse-overthink");
+    var heatNow = state.crush ? state.crush.heat : 0;
+    var bpmVal = state.greyGap ? 54 : Math.min(142, Math.round(68 + heatNow * 4.5 + (4 - (state.tier || 3)) * 6 + state.doubt * 3));
+    var overVal = state.greyGap ? 8 : Math.min(99, Math.max(4, Math.round(10 + heatNow * 7 + state.doubt * 6 + state.pile.length * 1.5)));
+    if (pBpm) pBpm.textContent = state.greyGap ? POL.t("pulseFlatline") : (bpmVal + " BPM");
+    if (pOver) pOver.textContent = POL.t("pulseOverthink", { p: overVal });
+
     var wCal = document.getElementById("win-cal-title");
     if (wCal) wCal.textContent = POL.t("winCalendar");
     var dIcons = document.getElementById("desktop-icons");
@@ -258,6 +272,9 @@
     // Active app window
     document.getElementById("app-container").innerHTML = POL.UI.renderApp(state);
 
+    // Live re-translate any open error popups
+    if (POL.UI.refreshPopups) POL.UI.refreshPopups();
+
     // Log window
     document.title = POL.lang === "en" ? "PILE OF LIFE — Pixel-Art Game (EN / HU)" : "PILE OF LIFE — Pixelart Játék (HU / EN)";
     document.getElementById("log-box").innerHTML = state.log.map(function (entry) {
@@ -274,7 +291,7 @@
     if (tApp) tApp.textContent = activeAppLabel(state);
     var tTicker = document.getElementById("taskbar-ticker");
     if (tTicker) {
-      var latest = state.log.length ? (state.log[0].raw ? POL.pickText(state.log[0].raw, state.log[0].vars) : state.log[0].text) : "PILE_OF_LIFE.OS v1.4";
+      var latest = state.log.length ? (state.log[0].raw ? POL.pickText(state.log[0].raw, state.log[0].vars) : state.log[0].text) : "PILE_OF_LIFE.OS v2.0";
       tTicker.textContent = POL.Audio.getTrackName(state) + " · " + latest;
     }
     var tSw = document.getElementById("taskbar-swatches");
@@ -337,6 +354,13 @@
       POL.PixelArt.drawPortrait(pctx, pc.width, pc.height, pal, state, animTick);
     }
 
+    var pulseC = document.getElementById("pulse-canvas");
+    if (pulseC && POL.PixelArt.drawPulse) {
+      var plctx = pulseC.getContext("2d");
+      plctx.imageSmoothingEnabled = false;
+      POL.PixelArt.drawPulse(plctx, pulseC.width, pulseC.height, pal, state, animTick);
+    }
+
     var cc = document.getElementById("crush-canvas");
     if (cc && state.crush && POL.PixelArt.drawColleagueBust) {
       var cctx = cc.getContext("2d");
@@ -344,9 +368,34 @@
       var colIdx = 0;
       var colList = (POL.DATA && POL.DATA.crushes) || [];
       for (var ci = 0; ci < colList.length; ci++) {
-        if (colList[ci].name === state.crush.name) { colIdx = ci % 6; break; }
+        if (colList[ci].name === state.crush.name) { colIdx = ci % 8; break; }
       }
       POL.PixelArt.drawColleagueBust(cctx, cc.width, cc.height, pal, colIdx, state.crush.heat, animTick);
+    }
+
+    // Mini colleague avatars inside Ping & Postbox headers
+    var avatars = document.querySelectorAll(".mini-avatar");
+    if (avatars.length && POL.PixelArt.drawColleagueBust) {
+      for (var ai = 0; ai < avatars.length; ai++) {
+        var av = avatars[ai];
+        var avIdx = parseInt(av.getAttribute("data-col-idx"), 10) || 0;
+        var avCtx = av.getContext("2d");
+        avCtx.imageSmoothingEnabled = false;
+        POL.PixelArt.drawColleagueBust(avCtx, av.width, av.height, pal, avIdx, state.crush ? state.crush.heat : 0, animTick);
+      }
+    }
+
+    // Mini prop thumbnails inside Cartgrave, Scentvault, Heap, Repack cards
+    var thumbs = document.querySelectorAll(".mini-prop");
+    if (thumbs.length && POL.PixelArt.drawPropThumb) {
+      for (var ti = 0; ti < thumbs.length; ti++) {
+        var th = thumbs[ti];
+        var pk = th.getAttribute("data-prop-key") || "carton";
+        var pg = th.getAttribute("data-prop-gone") === "1";
+        var thCtx = th.getContext("2d");
+        thCtx.imageSmoothingEnabled = false;
+        POL.PixelArt.drawPropThumb(thCtx, th.width, th.height, pk, pal, pg);
+      }
     }
 
     if (state.ending) {
@@ -528,12 +577,35 @@
     requestAnimationFrame(loop);
   }
 
+  function triggerFx(kind) {
+    if (kind === "blow") {
+      var sh = document.getElementById("os-shell");
+      if (sh) {
+        sh.classList.remove("fx-shake");
+        void sh.offsetWidth;
+        sh.classList.add("fx-shake");
+        setTimeout(function () { sh.classList.remove("fx-shake"); }, 240);
+      }
+    } else if (kind === "crumb") {
+      var sw = document.querySelector(".scene-win");
+      if (sw) {
+        sw.classList.remove("fx-glow");
+        void sw.offsetWidth;
+        sw.classList.add("fx-glow");
+        setTimeout(function () { sw.classList.remove("fx-glow"); }, 380);
+      }
+    }
+  }
+
   function init() {
     state = POL.createState();
     state.on(function (ev, data) {
       if (ev === "sound") POL.Audio.play(data);
-      else if (ev === "popup_auto") POL.UI.spawnPopup(POL.DATA.errorPopups[animTick % POL.DATA.errorPopups.length]);
-      else renderUI();
+      else if (ev === "fx") triggerFx(data);
+      else if (ev === "popup_auto") {
+        POL.UI.spawnPopup(POL.DATA.errorPopups[animTick % POL.DATA.errorPopups.length]);
+        triggerFx("blow");
+      } else renderUI();
     });
 
     // Global delegated click handler

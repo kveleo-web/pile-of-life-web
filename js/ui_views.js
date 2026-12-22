@@ -95,9 +95,30 @@
     );
   }
 
+  function colIdxFor(name) {
+    var list = (POL.DATA && POL.DATA.crushes) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].name === name || list[i].first === name) return i % 8;
+    }
+    return -1;
+  }
+
+  function avatarHtml(name) {
+    var idx = colIdxFor(name);
+    if (idx < 0) return "";
+    return '<canvas class="mini-avatar" data-col-idx="' + idx + '" width="48" height="40"></canvas>';
+  }
+
+  function propThumbHtml(itemKey, gone) {
+    return '<canvas class="mini-prop" data-prop-key="' + esc(itemKey || "carton") + '" data-prop-gone="' + (gone ? "1" : "0") + '" width="36" height="36"></canvas>';
+  }
+
   function renderPing(state) {
     var ap = state.activePing;
-    var head = '<div class="app-header-bar"><span class="app-title">' + esc(POL.t("pingTitle")) + (ap ? " · " + esc(ap.thread.contact) : "") + '</span>' + backBtnHtml() + '</div>';
+    var whoHtml = ap
+      ? '<span class="app-head-identity">' + avatarHtml(ap.thread.contact) + '<span class="app-title">' + esc(POL.t("pingTitle")) + ' · ' + esc(ap.thread.contact) + '</span></span>'
+      : '<span class="app-title">' + esc(POL.t("pingTitle")) + '</span>';
+    var head = '<div class="app-header-bar">' + whoHtml + backBtnHtml() + '</div>';
     if (!ap) {
       return head + '<p class="muted">' + esc(POL.t("pingEmpty")) + '</p>';
     }
@@ -132,7 +153,10 @@
 
   function renderPostbox(state) {
     var m = state.activeMail;
-    var head = '<div class="app-header-bar"><span class="app-title">' + esc(POL.t("mailTitle")) + '</span>' + backBtnHtml() + '</div>';
+    var whoHtml = m
+      ? '<span class="app-head-identity">' + avatarHtml(m.from) + '<span class="app-title">' + esc(POL.t("mailTitle")) + ' · ' + esc(m.from) + '</span></span>'
+      : '<span class="app-title">' + esc(POL.t("mailTitle")) + '</span>';
+    var head = '<div class="app-header-bar">' + whoHtml + backBtnHtml() + '</div>';
     if (!m) return head + '<p class="muted">' + esc(POL.t("mailEmpty")) + '</p>';
     var erasing = state.tier <= 0;
     return head +
@@ -174,8 +198,9 @@
     if (!dd) return renderHub(state);
     var head = '<div class="app-header-bar"><span class="app-title">' + esc(POL.t("daydreamTitle")) + '</span><span class="scene-pill hot">' + esc(POL.pickText(dd.title)) + '</span></div>';
     if (dd.outcome) {
+      var outTxt = dd.outcome.repeat ? POL.t("daydreamRepeat") : POL.pickText(dd.outcome);
       return head +
-        '<div class="mail-card"><em>' + esc(dd.outcome) + '</em></div>' +
+        '<div class="mail-card"><em>' + esc(outTxt) + '</em></div>' +
         '<button type="button" class="px-btn primary" data-action="dd-close">' + esc(POL.t("daydreamClose")) + '</button>';
     }
     if (dd.repeat) {
@@ -215,7 +240,9 @@
         '<div class="shop-grid">' + POL.DATA.browser.cartgrave.map(function (it) {
           var bought = !!state.cart.bought[it.id];
           return '<div class="item-card' + (it.inCase ? " incase" : "") + '">' +
-            '<div class="item-card-top"><strong>' + esc(POL.pickText(it.name)) + '</strong>' + (it.inCase ? '<span class="item-card-badge">' + esc(POL.t("shopInCase")) + '</span>' : '') + '</div>' +
+            '<div class="item-card-head">' + propThumbHtml(it.item, false) +
+              '<div class="item-card-top"><strong>' + esc(POL.pickText(it.name)) + '</strong>' + (it.inCase ? '<span class="item-card-badge">' + esc(POL.t("shopInCase")) + '</span>' : '') + '</div>' +
+            '</div>' +
             '<button type="button" class="px-btn small' + (bought ? "" : " primary") + '" data-action="buy-cart" data-val="' + it.id + '"' + (bought ? " disabled" : "") + '>' + esc(bought ? POL.t("shopBought") : POL.t("shopBuy", { p: it.price })) + '</button>' +
           '</div>';
         }).join("") + '</div>';
@@ -223,7 +250,9 @@
       content = '<div class="shop-grid">' + POL.DATA.browser.scentvault.map(function (it) {
         var bought = !!state.scentBought[it.id];
         return '<div class="item-card' + (it.isIt ? " incase" : "") + '">' +
-          '<div class="item-card-top"><strong>' + esc(POL.pickText(it.name)) + '</strong>' + (it.isIt ? '<span class="item-card-badge">IT</span>' : '') + '</div>' +
+          '<div class="item-card-head">' + propThumbHtml(it.item, false) +
+            '<div class="item-card-top"><strong>' + esc(POL.pickText(it.name)) + '</strong>' + (it.isIt ? '<span class="item-card-badge">IT</span>' : '') + '</div>' +
+          '</div>' +
           '<button type="button" class="px-btn small' + (bought ? "" : " primary") + '" data-action="buy-scent" data-val="' + it.id + '"' + (bought ? " disabled" : "") + '>' + esc(bought ? POL.t("shopBought") : POL.t("shopBuy", { p: it.price })) + '</button>' +
         '</div>';
       }).join("") + '</div>';
@@ -356,9 +385,13 @@
     var rows = state.pile.map(function (p, idx) {
       var active = state.spotlightIndex === idx;
       return '<button type="button" class="repack-card' + (active ? " selected" : "") + '" data-action="spot-prop" data-val="' + idx + '">' +
-        '<div class="rc-state">' + esc(POL.t(stLabel[p.state] || "stStuff")) + (p.forName ? " · " + esc(p.forName) : "") + '</div>' +
-        '<div><strong>' + esc(POL.pickText(p.nameObj)) + '</strong></div>' +
-        (p.promiseObj ? '<div class="small-text muted">' + esc(POL.pickText(p.promiseObj)) + '</div>' : '') +
+        '<div class="repack-card-row">' + propThumbHtml(p.item, p.state === "gone") +
+          '<div>' +
+            '<div class="rc-state">' + esc(POL.t(stLabel[p.state] || "stStuff")) + (p.forName ? " · " + esc(p.forName) : "") + '</div>' +
+            '<div><strong>' + esc(POL.pickText(p.nameObj)) + '</strong></div>' +
+            (p.promiseObj ? '<div class="small-text muted">' + esc(POL.pickText(p.promiseObj)) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
       '</button>';
     }).join("");
     return '<div class="app-header-bar"><span class="app-title">' + esc(POL.t("heapTitle")) + '</span>' + backBtnHtml() + '</div>' +
@@ -405,8 +438,12 @@
     var cards = rp.items.map(function (it) {
       var sel = it.uid === rp.selectedUid;
       return '<button type="button" class="repack-card' + (sel ? " selected" : "") + '" data-action="rp-sel" data-val="' + it.uid + '">' +
-        '<div class="rc-state">' + esc(it.state) + (it.forName ? " · " + esc(it.forName) : "") + '</div>' +
-        '<div><strong>' + esc(POL.pickText(it.nameObj)) + '</strong></div>' +
+        '<div class="repack-card-row">' + propThumbHtml(it.item, it.state === "gone") +
+          '<div>' +
+            '<div class="rc-state">' + esc(it.state) + (it.forName ? " · " + esc(it.forName) : "") + '</div>' +
+            '<div><strong>' + esc(POL.pickText(it.nameObj)) + '</strong></div>' +
+          '</div>' +
+        '</div>' +
       '</button>';
     }).join("");
     var disabled = (!rp.selectedUid || rp.done >= rp.energy) ? " disabled" : "";
@@ -538,10 +575,11 @@
     el.style.left = left + "px";
     el.style.top = top + "px";
     el.style.zIndex = String(800 + (idx % 100));
+    el._polDef = def;
 
     var bodyInner = def.kind === "skull"
-      ? '<canvas class="err-skull-canvas" width="96" height="96"></canvas><div>' + esc(POL.pickText(def.text)) + '</div>'
-      : '<div>' + esc(POL.pickText(def.text)) + '</div>';
+      ? '<canvas class="err-skull-canvas" width="96" height="96"></canvas><div class="err-msg">' + esc(POL.pickText(def.text)) + '</div>'
+      : '<div class="err-msg">' + esc(POL.pickText(def.text)) + '</div>';
 
     var btns = '<button type="button" class="err-btn" data-pop="a">' + esc(POL.pickText(def.btnA)) + '</button>' +
       (def.btnB ? '<button type="button" class="err-btn" data-pop="b">' + esc(POL.pickText(def.btnB)) + '</button>' : '');
@@ -570,13 +608,30 @@
     });
   }
 
+  function refreshPopups() {
+    var layer = document.getElementById("popup-layer");
+    if (!layer) return;
+    var nodes = layer.querySelectorAll(".err-popup");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var def = el._polDef;
+      if (!def) continue;
+      var msgEl = el.querySelector(".err-msg");
+      if (msgEl) msgEl.textContent = POL.pickText(def.text);
+      var btnA = el.querySelector('[data-pop="a"]');
+      if (btnA) btnA.textContent = POL.pickText(def.btnA);
+      var btnB = el.querySelector('[data-pop="b"]');
+      if (btnB && def.btnB) btnB.textContent = POL.pickText(def.btnB);
+    }
+  }
+
   function spawnPopupCascade() {
     var list = POL.DATA.errorPopups;
     var count = 5;
     for (var i = 0; i < count; i++) {
       (function (idx) {
         setTimeout(function () {
-          spawnPopup(list[idx % list.length], {
+          spawnPopup(list[(popupCount + idx) % list.length], {
             x: Math.min((window.innerWidth || 960) - 255, 60 + idx * 54),
             y: Math.min((window.innerHeight || 640) - 210, 74 + idx * 36)
           });
@@ -648,13 +703,15 @@
   }
 
   function renderTaskbarSwatches() {
-    var list = POL.SWATCH_PALETTES || ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline"];
+    var list = POL.SWATCH_PALETTES || ["vermilion", "bone_crimson", "cobalt_crash", "amber_lcd", "ghostline", "nocturne"];
     var autoSel = POL.paletteMode === "auto" ? " selected" : "";
     var btns = ['<button type="button" class="swatch-btn' + autoSel + '" data-palette-pick="auto" title="AUTO" style="background:var(--surface);color:var(--ink);">A</button>'];
     list.forEach(function (id) {
       var p = POL.PALETTES[id];
       var sel = POL.paletteMode === id ? " selected" : "";
-      var chipBg = id === "amber_lcd" ? p.paper : (id === "ghostline" ? "linear-gradient(135deg,#f4f3ec 50%,#101012 50%)" : p.accent);
+      var chipBg = id === "amber_lcd" ? p.paper
+        : (id === "ghostline" ? "linear-gradient(135deg,#f4f3ec 50%,#101012 50%)"
+        : (id === "nocturne" ? "linear-gradient(135deg,#16151d 55%,#ff4136 55%)" : p.accent));
       btns.push(
         '<button type="button" class="swatch-btn' + sel + '" data-palette-pick="' + id + '" title="' + esc(POL.SWATCH_LABELS[id] || id) + '" style="background:' + chipBg + ';border-color:' + p.ink + ';"></button>'
       );
@@ -674,6 +731,7 @@
     renderTaskbarSwatches: renderTaskbarSwatches,
     spawnPopup: spawnPopup,
     spawnPopupCascade: spawnPopupCascade,
+    refreshPopups: refreshPopups,
     clearPopups: clearPopups
   };
 })();

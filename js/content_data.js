@@ -339,49 +339,49 @@
     ],
 
     morningLines: [
-      { hu: "megint ugyanaz a bögre. megint egy kicsit több por a monitor tetején.", en: "same mug. slightly more dust on top of the monitor." },
-      { hu: "reggeli sziréna a körúton. a gép már búg.", en: "sirens on the avenue. the tower fan is already humming." },
-      { hu: "ma esküszöm nem nyitom meg a Cartgrave-et. (nyitva van.)", en: "swore I wouldn't open Cartgrave today. (it's open.)" },
-      { hu: "három percet álltam a kávégép előtt, mielőtt rájöttem, hogy nincs benne víz.", en: "stood at the espresso machine three minutes before noticing no water." },
-      { hu: "a liftben valaki mondta, hogy 'lassan péntek'. még csak kedd van.", en: "someone in the lift said 'almost Friday'. it's Tuesday." },
-      { hu: "újabb nap. 41 olvasatlan, ebből 39 teljesen felesleges.", en: "new morning. 41 unread, 39 completely empty." },
-      { hu: "elfelejtettem megöntözni a növényt. a növény is elfelejtett nőni.", en: "forgot to water the plant. plant forgot to grow." },
-      { hu: "ma egész tiszta az ég. bent viszont továbbra is neon.", en: "sky looks crisp outside. fluorescent inside." },
-      { hu: "egy papírdobozból kiszedtem a ragasztószalagot. ez is haladás.", en: "peeled tape off one carton. progress." },
-      { hu: "a székem megint nyikorog. már három ritmusom van rá.", en: "chair squeaks again. learned three melodies on it." },
-      { hu: "hideg a szellőző. valaki mindig 18 fokra állítja.", en: "AC blasting at eighteen. nobody admits who." },
-      { hu: "megszámoltam az ablakokat szemközt. huszonhat. kettő ég.", en: "counted the opposite windows. twenty-six. two lit." }
+      { hu: "ugyanaz a bögre. egy hajszállal több por a monitoron. a város még félig alszik.", en: "same mug. millimeter more dust on the bezel. city still half-asleep." },
+      { hu: "sziréna a körúton. a gép már búg, mintha nekem drukkolna.", en: "distant siren on the avenue. PC fan humming like it cares." },
+      { hu: "megesküdtem, hogy ma nem nyitom meg a Cartgrave-et. (már pinelve van.)", en: "swore I'd skip Cartgrave today. (it's already pinned.)" },
+      { hu: "három percet meredtem a kávégépre, mire rájöttem: csak gőzöl, nincs benne víz.", en: "stared at the espresso machine three minutes before noticing the empty tank." },
+      { hu: "a liftben valaki azt mondta, 'lassan péntek'. még csak kedd 08:57 van.", en: "someone in the lift said 'almost Friday'. it is Tuesday 08:57." },
+      { hu: "41 olvasatlan email. ebből 39 arra kér, hogy olvassam el a másik kettőt.", en: "41 unread mails. 39 reminding me to read the other two." },
+      { hu: "a monstera kókad. én is. jó a csapatmunka.", en: "plant drooping. me too. synergy." },
+      { hu: "tiszta az ég odakint. bent továbbra is kórházi neon 4000K.", en: "crisp blue sky outside. 4000K dental-clinic fluorescent inside." },
+      { hu: "leszedtem a ragasztószalagot egy üres dobozról. ennyi elég is mára.", en: "peeled the tape off one empty box. peaking early." },
+      { hu: "a székem megint nyikorog. két hangot már lejátszottam rajta.", en: "chair squeaks in D minor. rehearsing a set." },
+      { hu: "a klíma 18 fokon süvít. senki nem vallja be, hol a távirányító.", en: "AC screaming at 18°C. nobody admits who holds the remote." },
+      { hu: "szemközt huszonhat irodaablak. kettő ég. nem tudom melyikünk a furább.", en: "twenty-six windows across the street. two lit. unsure which of us is winning." }
     ],
     greyMorningLines: [
-      { hu: "szürke reggel. semmi meleg nem jött még.", en: "grey morning. nothing warm yet." },
-      { hu: "bekapcsoltam a gépet. a csatorna csendes. jó, igazából nem jó.", en: "booted up. channels silent. fine. not really fine." },
-      { hu: "ma olyan súlya van a billentyűzetnek, mintha vizes lenne.", en: "keys feel slightly heavy today, like damp cardboard." },
-      { hu: "csak ülök. nézem a reflektor alatti dobozt. nem mozdul.", en: "just sitting. staring at the box under the lamp. nothing moves." },
-      { hu: "a kávé ma simán meleg víz ízű.", en: "coffee tastes like warm water today." },
-      { hu: "valaki nevetett a konyhában. nem mentem ki megnézni.", en: "someone laughed in the kitchen. stayed at my desk." }
+      { hu: "szürke reggel. semmi meleg nem jött még a csatornáról.", en: "grey morning. nothing warm on any channel yet." },
+      { hu: "bekapcsoltam. csendes a chat. állítólag ez a béke.", en: "booted up. dead quiet chat. supposedly this is peace." },
+      { hu: "a billentyűk nehezebbek ma. mint a nedves karton.", en: "keys feel heavier today, like damp cardboard." },
+      { hu: "csak nézem a reflektor alatti dobozt. nem kért tőlem semmit.", en: "staring at the box under the lamp. asks nothing of me." },
+      { hu: "a kávé ma simán melegvíz-ízű. mindegy is.", en: "coffee tastes like warm tap water. whatever." },
+      { hu: "nevetés hallatszott a konyhából. maradtam a helyemen.", en: "laughter down by the kettle. stayed nailed to my chair." }
     ],
 
     memos: {
       calm: [
-        { hu: "maradj nyugodt. ne rendelj ma semmit.", en: "stay calm. don't order anything today." },
-        { hu: "iggyál vizet. ne csak kávét.", en: "drink water. not just espresso." },
-        { hu: "18:00 után nincs e-mail. tényleg.", en: "no email after 18:00. seriously." },
-        { hu: "ha 'gyors kérdés', nem gyors.", en: "if it starts with 'quick one', it isn't." },
-        { hu: "a kupac nem megoldás, csak díszlet.", en: "the heap isn't a plan. just scenery." },
-        { hu: "ma már ne írj rá senkire 'csak úgy'.", en: "don't ping anyone 'just checking in'." },
-        { hu: "a péntek is csak egy nap. ne pakolj rá mindent.", en: "Friday is just a day. don't load it." },
-        { hu: "három doboz elég volt mára.", en: "three boxes is enough for one week." }
+        { hu: "maradj nyugodt. ne rendelj ma semmit. (tényleg.)", en: "stay calm. don't order anything today. (seriously.)" },
+        { hu: "víz. nem csak a negyedik eszpresszó.", en: "water. not just the fourth espresso." },
+        { hu: "18:00 után halott az email. hagyd békén.", en: "email dies at 18:00. leave it buried." },
+        { hu: "ha 'gyors kérdés' jön, sosem gyors.", en: "if it opens with 'quick one', it's a trap." },
+        { hu: "a doboztorony nem terv. csak díszlet.", en: "the box tower isn't a strategy. just props." },
+        { hu: "ne írj rá senkire 'csak úgy'. még ne.", en: "don't ping anyone 'just checking in'." },
+        { hu: "a péntek is csak kedd, jobb marketinggel.", en: "Friday is just Tuesday with better PR." },
+        { hu: "három bontatlan csomag elég egy életre.", en: "three unopened parcels is plenty for one week." }
       ],
       wired: [
-        { hu: "ne nézd meg megint a zöld pöttyöt.", en: "stop checking the green dot." },
-        { hu: "az a 'köszi' csak egy 'köszi' volt.", en: "that 'thx' was just a 'thx'." },
-        { hu: "csukd be a Cartgrave fület.", en: "close the Cartgrave tab." },
-        { hu: "vegyél egy nagy levegőt. nem most dől el.", en: "breathe. nothing gets decided tonight." }
+        { hu: "ne nézd meg megint a zöld pöttyöt.", en: "stop refreshing the green dot." },
+        { hu: "az a 'köszi.' csak egy 'köszi.' volt.", en: "that 'thx.' was just a 'thx.'" },
+        { hu: "csukd be a Cartgrave fület. most.", en: "close the Cartgrave tab. now." },
+        { hu: "vegyél levegőt. ma éjjel semmi nem dől el.", en: "breathe. nothing gets solved at 01:42." }
       ],
       grey: [
         { hu: "csönd. a fény lekapcsolt. csak a dobozok maradtak.", en: "quiet. the light switched off. only the boxes stayed." },
-        { hu: "holnap majd könnyebb lesz. talán.", en: "tomorrow might be lighter. maybe." },
-        { hu: "elég egy pohár víz is mára.", en: "one glass of water counts today." },
+        { hu: "holnap majd könnyebb lesz. vagy csak más.", en: "tomorrow might be lighter. or just quieter." },
+        { hu: "egy pohár víz is érvényes ma.", en: "one glass of water counts today." },
         { hu: "nem kell semmit kidobni ma este.", en: "nothing has to go tonight." }
       ]
     },
@@ -1030,6 +1030,144 @@
             kindOnFold: { hu: "köszi", en: "thx" }
           }
         ]
+      },
+      {
+        id: "mystery_invite",
+        day: 2,
+        contact: "Hendrik Vos",
+        role: { hu: "csoportvezető", en: "team lead" },
+        toast: { hu: "15p · gyors chat (tárgy nélkül)", en: "15m · quick chat (no agenda)" },
+        crushVariant: {
+          hu: "(a 'gyors chat' szóösszetétel azonnal 128-ra vitte a pulzusomat {first} miatt.)",
+          en: "(two words — 'quick chat' — immediately spiked my heart rate to 128 for {first}.)"
+        },
+        rounds: [
+          {
+            in: { hu: "szia, átdobtam egy 15 perces meghívót ma 16:30-ra. semmi komoly, csak beszélgessünk :)", en: "hey dropped a 15m invite for 16:30. nothing scary, just wanna chat :)" },
+            calm: { hu: "szuper, miről lesz szó? jó lenne egy pontra készülni.", en: "cool, what's the topic? happy to prep one bullet." },
+            fold: { hu: "persze! bármi van, már előre bocsánat ha valamit elrontottam!", en: "of course! sorry in advance if I broke anything!" },
+            sharp: { hu: "tárgy nélküli meghívóval egy egész délutánt lehet tönkretenni.", en: "blank invites should be illegal before 16:30." },
+            ai: { hu: "Örömmel csatlakozom a szinkronizációs egyeztetéshez!", en: "Happy to align synchronously at your convenience!" },
+            after_calm: { hu: "haha csak a pénteki ebédrendelés. nyugi, profi vagy.", en: "haha just Friday lunch orders. relax, pro." },
+            after_fold: { hu: "úgy értettem semmi baj! ne stresszelj rá, csillag vagy!", en: "literally nothing wrong! breathe, you're a star!" },
+            after_sharp: { hu: "jogos. tényleg. csak a kávéautomata volt.", en: "fair. honestly just wanted coffee." },
+            after_ai: { hu: "k. 16:30.", en: "k. 16:30." },
+            kindOnCalm: { hu: "profi", en: "pro" },
+            kindOnFold: { hu: "csillag vagy", en: "you're a star" }
+          }
+        ]
+      },
+      {
+        id: "ai_policy_memo",
+        day: 4,
+        contact: "Dana Okafor",
+        role: { hu: "stratégiai tanácsadó", en: "strategy lead" },
+        toast: { hu: "AI-val írt AI-tiltás", en: "AI-written AI ban" },
+        rounds: [
+          {
+            in: { hu: "olvastad a vezetőség új levelét, hogy tilos AI-t használni? benne volt, hogy 'dinamikusan átfogó paradigma'.", en: "read leadership's memo banning AI? phrase three was literally 'delve into holistic synergy'." },
+            calm: { hu: "ironikus, de legalább rövid volt. én maradok a saját mondatoknál.", en: "wild irony. still keeping my own messy sentences." },
+            fold: { hu: "jaj, nekem nagyon tetszett! olyan összeszedett volt!", en: "oh I thought it sounded super polished honestly!" },
+            sharp: { hu: "a végén majdnem ott maradt, hogy 'remélem ez segít!'.", en: "they almost forgot to delete 'hope this helps!' at the bottom." },
+            ai: { hu: "Fontos megtalálni az egyensúlyt az innováció és az etikus munkavégzés között!", en: "Balance between innovation and ethics is paramount!" },
+            after_calm: { hu: "szép munka. a cég egyetlen emberi hangja.", en: "well done. last human voice on floor 3." },
+            after_fold: { hu: "…oké. te tényleg kedves vagy.", en: "...ok. you are way too forgiving." },
+            after_sharp: { hu: "HAHA pontosan. küldöm a képernyőfotót.", en: "HAHA dead accurate. sending screenshot." },
+            after_ai: { hu: "ne már, te is?", en: "oh no not you too." },
+            kindOnCalm: { hu: "szép munka", en: "well done" }
+          }
+        ]
+      },
+      {
+        id: "camera_on_policy",
+        day: 5,
+        contact: "Felix Brandt",
+        role: { hu: "client partner", en: "client partner" },
+        toast: { hu: "kamera ON a csapatszellemért", en: "cameras on for vibes" },
+        rounds: [
+          {
+            in: { hu: "szia! ma próbáljuk ki a kamera ON hívást, sokat dob az energián! te is bekapcsolod?", en: "hey! testing a cameras-on call today for team energy! you turning yours on?" },
+            calm: { hu: "ma kikapcsolva marad, elromlott a fény. hangon ott vagyok.", en: "keeping mine off today, lighting's dead. fully on audio." },
+            fold: { hu: "persze! máris fésülködöm és veszek fel rendes felsőt!", en: "sure! grabbing a comb and a real shirt right now!" },
+            sharp: { hu: "ha látom magam egy kis dobozban, nulla percet figyelek.", en: "staring at my own face in a corner ruins focus." },
+            ai: { hu: "A vizuális jelenlét valóban erősíti a közösségi kohéziót!", en: "Visual presence genuinely strengthens team cohesion!" },
+            after_calm: { hu: "korrekt. pont jó.", en: "fair enough. spot on." },
+            after_fold: { hu: "király vagy! végre valaki.", en: "legend! finally someone." },
+            after_sharp: { hu: "oké, hát… elengedtem.", en: "okay, yeah... dropped it." },
+            after_ai: { hu: "köszi. (azért kapcsold be.)", en: "thx. (still turn it on.)" },
+            kindOnCalm: { hu: "pont jó", en: "spot on" },
+            kindOnFold: { hu: "király", en: "legend" }
+          }
+        ]
+      },
+      {
+        id: "passive_aggressive_doc",
+        day: 6,
+        contact: "Ruth Adeyemi",
+        role: { hu: "pénzügy & rend", en: "operations & finance" },
+        toast: { hu: "megjegyzés a doksi 14. oldalán", en: "comment on page 14" },
+        rounds: [
+          {
+            in: { hu: "szia, a 14. oldalon mintha eltűnt volna a lábléc. 'ahogy korábban jeleztem', fontos lenne.", en: "hi, the footer vanished on page 14. 'per my last comment', we need it." },
+            calm: { hu: "visszaraktam. ha máskor eltűnik, szólj és javítom.", en: "restored it. ping if Google Docs eats it again." },
+            fold: { hu: "úristen ne haragudj! az egész táblát újrakötöm éjszaka!", en: "oh god so sorry! I'll rebuild the entire deck tonight!" },
+            sharp: { hu: "az 'ahogy korábban jeleztem' elég hangosan cseng.", en: "'per my last comment' rings pretty loud before noon." },
+            ai: { hu: "Köszönöm az észrevételt, a dokumentumintegritás kiemelt fontosságú!", en: "Thank you for flagging, doc integrity is top priority!" },
+            after_calm: { hu: "rendben, figyelmes voltál. köszi.", en: "noted, thoughtful catch. thx." },
+            after_fold: { hu: "ne éjszakázz, csak egy lábléc volt!", en: "don't pull an all-nighter over a footer!" },
+            after_sharp: { hu: "nem annak szántam. bocsánat.", en: "didn't mean it sharp. sorry." },
+            after_ai: { hu: "ok.", en: "ok." },
+            kindOnCalm: { hu: "figyelmes", en: "thoughtful" }
+          }
+        ]
+      },
+      {
+        id: "midnight_unsent",
+        day: 9,
+        contact: "Teo Marchetti",
+        role: { hu: "rendszermérnök", en: "systems engineer" },
+        toast: { hu: "Teo törölt egy üzenetet", en: "Teo unsent a message" },
+        crushVariant: {
+          hu: "(fél óráig gondolkoztam, vajon {first} ugyanazt akarta-e írni éjjel.)",
+          en: "(spent thirty minutes wondering if {first} had typed and deleted something too.)"
+        },
+        rounds: [
+          {
+            in: { hu: "bocs a tegnap esti 'visszavont üzenet'-ért. rossz ablakba írtam egy 2002-es szintipop linket.", en: "sorry for the unsent ping at 02:17. wrong chat for a 2002 synth-pop track." },
+            calm: { hu: "semmi gond. mondjuk egy jó linket sose bántam volna.", en: "no stress. wouldn't have minded the track honestly." },
+            fold: { hu: "ó ne töröld! küldd el most, esküszöm végighallgatom!", en: "oh don't delete it! send it right now I'll loop it!" },
+            sharp: { hu: "02:17-kor én is rossz ablakokat nézek.", en: "at 02:17 I'm also staring at the wrong windows." },
+            ai: { hu: "Semmi probléma, a munkaidőn túli téves értesítések előfordulnak!", en: "No problem, stray off-hours pings happen!" },
+            after_calm: { hu: "menő. átküldtem csendben.", en: "solid. slipped it over quietly." },
+            after_fold: { hu: "király vagy. csak ne mutasd meg Hendriknek.", en: "amazing. just don't play it near Hendrik." },
+            after_sharp: { hu: "haha… jó tudni, hogy nem csak én.", en: "haha... comforting to know." },
+            after_ai: { hu: "jó.", en: "right." },
+            kindOnCalm: { hu: "menő", en: "solid" },
+            kindOnFold: { hu: "király", en: "amazing" }
+          }
+        ]
+      },
+      {
+        id: "office_playlist",
+        day: 11,
+        contact: "Mara Lind",
+        role: { hu: "people & culture", en: "people & culture" },
+        toast: { hu: "közös irodai lejátszási lista", en: "shared office playlist" },
+        rounds: [
+          {
+            in: { hu: "valaki háromszor berakta ugyanazt a szomorú esős dalt a közös listába. bevallod vagy nyomozzak?", en: "someone added the same rainy break-up song three times to the lobby queue. confess?" },
+            calm: { hu: "nem én voltam, de őszintén elég jó a hangulata.", en: "not me, honestly fits the fluorescent vibe though." },
+            fold: { hu: "bocs!! csak egy számot tettem be, azonnal kiszedem mindhármat!", en: "sorry!! only added it once, deleting all three now!" },
+            sharp: { hu: "legalább nem ugyanaz a négy ukulele-reklámzene.", en: "still better than the four corporate ukulele tracks." },
+            ai: { hu: "Szívesen támogatom a diverzifikált zenei atmoszférát!", en: "Happy to foster a curated ambient workspace!" },
+            after_calm: { hu: "nagyon jó. marad egy.", en: "so good. leaving one on." },
+            after_fold: { hu: "jaj ne, hagyd! jó, hogy van ízlésed.", en: "no keep it! nice having actual taste here." },
+            after_sharp: { hu: "au. de igazad van.", en: "ouch. fair though." },
+            after_ai: { hu: "okééé.", en: "ooookay." },
+            kindOnCalm: { hu: "nagyon jó", en: "so good" },
+            kindOnFold: { hu: "jó ízlésed", en: "actual taste" }
+          }
+        ]
       }
     ],
 
@@ -1362,6 +1500,117 @@
         reply_ai: { hu: "beírtalak csütörtökre!", en: "booked you Thursdays!" },
         debt_hedged: 4,
         debt_ai: 5
+      },
+      {
+        id: "mandatory_fun",
+        day: 5,
+        from: "Mara Lind",
+        subject: { hu: "Kötelező pénteki lazaság!", en: "Mandatory Friday chill!" },
+        body: {
+          hu: "Sziasztok! Péntek 16:30-tól spontán társasjáték-délután! A részvétel 'erősen ajánlott', pizzát sajnos a csapatkassza állja.",
+          en: "Hi all! Spontaneous board-game afternoon Friday 16:30! Attendance 'strongly encouraged'; pizza comes out of the team jar."
+        },
+        draft: {
+          hu: "Szia Mara, péntek 16:30-kor már indulok. Jó játékot!",
+          en: "Hi Mara, heading out at 16:30 Friday. Have fun!"
+        },
+        draft_hedged: {
+          hu: "Bocsánat, kicsit fáradt vagyok, de talán egy negyedórára benézek…",
+          en: "Sorry, kind of wiped, maybe I'll peek in for fifteen minutes..."
+        },
+        ai: {
+          hu: "Alig várom a közösségépítő élményt és az autentikus kapcsolódást!",
+          en: "Thrilled to invest in authentic cross-functional bonding!"
+        },
+        reply_own: { hu: "oké, majd máskor! :)", en: "ok, next time! :)" },
+        reply_hedged: { hu: "szuper, te hozod a poharakat!", en: "great, you're grabbing the cups!" },
+        reply_ai: { hu: "csillag vagy! 16:15-kor terítünk!", en: "you're a star! setup starts 16:15!" },
+        debt_hedged: 3,
+        debt_ai: 5,
+        kindOnAi: { hu: "csillag vagy", en: "you're a star" }
+      },
+      {
+        id: "all_hands_reorg",
+        day: 7,
+        from: "Hendrik Vos",
+        subject: { hu: "Izgalmas egyszerűsítés a struktúrában", en: "Exciting structural clarity" },
+        body: {
+          hu: "Szia! Hétfőtől 'dinamikusabb podokra' váltunk. Senki munkája nem változik, kivéve hogy három új vezetői szintet kapunk.",
+          en: "Hi! Monday we shift to 'agile pods'. Nobody's role changes except three fresh approval layers."
+        },
+        draft: {
+          hu: "Szia Hendrik, ez azt jelenti, hogy új embernek küldöm a heti táblát?",
+          en: "Hi Hendrik, does this mean I send the Friday sheet to someone new?"
+        },
+        draft_hedged: {
+          hu: "Nagyon izgalmasnak hangzik! Ha extra admin kell, nyugodtan dobjátok át!",
+          en: "Sounds super exciting! Happy to absorb any extra admin!"
+        },
+        ai: {
+          hu: "Teljes mellszélességgel támogatom a skálázható transzformációt!",
+          en: "Fully aligned with this scalable organizational evolution!"
+        },
+        reply_own: { hu: "ja, most már ketten hagyják jóvá. köszi.", en: "yeah, two sign-offs now. thx." },
+        reply_hedged: { hu: "köszi! át is dobtam az átmeneti Excel-t.", en: "thx! forwarded the migration tracker." },
+        reply_ai: { hu: "legenda! máris beírtalak a munkacsoportba.", en: "legend! added you to the taskforce." },
+        debt_hedged: 4,
+        debt_ai: 6,
+        kindOnAi: { hu: "legenda", en: "legend" }
+      },
+      {
+        id: "reply_all_storm",
+        day: 10,
+        from: "Jonas Beck",
+        subject: { hu: "Re: Re: Re: Kérem vegyenek le erről", en: "Re: Re: Re: Please remove me" },
+        body: {
+          hu: "64 ember 'Válasz mindenkinek'-et nyomott azért, hogy megkérje a többieket, ne nyomjanak 'Válasz mindenkinek'-et.",
+          en: "64 coworkers hit Reply All to ask everyone else to stop hitting Reply All."
+        },
+        draft: {
+          hu: "(csendben némítom a szálat. egyetlen karaktert sem küldök.)",
+          en: "(silently mute the thread. zero keystrokes sent.)"
+        },
+        draft_hedged: {
+          hu: "Sziasztok, én sem szeretném tovább zavarni a csoportot, bocsánat!",
+          en: "Hi all, sorry to add noise too, just unsubscribing!"
+        },
+        ai: {
+          hu: "Kedves Mindenki! Kérjük használjuk felelősen a céges levelezőlistát!",
+          en: "Dear All! Let's practice mindful email hygiene together!"
+        },
+        reply_own: { hu: "(csend. valódi diadal.)", en: "(silence. genuine victory.)" },
+        reply_hedged: { hu: "Teo írt: 'most már 65.'", en: "Teo replied: 'make that 65.'" },
+        reply_ai: { hu: "42 új válasz érkezett rá.", en: "triggered 42 fresh replies." },
+        debt_hedged: 2,
+        debt_ai: 4
+      },
+      {
+        id: "ceo_book_rec",
+        day: 13,
+        from: "Felix Brandt",
+        subject: { hu: "A könyv, ami megváltoztatta a reggeleim", en: "The book that rewired my mornings" },
+        body: {
+          hu: "Szia! Elküldtem mindenkinek egy 400 oldalas könyv PDF-jét arról, hogyan kelj 04:30-kor. Hétfőn beszélünk róla!",
+          en: "Hey! Sent everyone a 400-page PDF on waking at 04:30. Discussing Monday morning!"
+        },
+        draft: {
+          hu: "Szia Felix, eltettem a listámra. Hétfőig hét órát fogok aludni.",
+          en: "Hi Felix, bookmarked. Plan to sleep seven hours before Monday."
+        },
+        draft_hedged: {
+          hu: "De jó!! Ma este el is olvasom a felét kávé helyett!",
+          en: "So inspiring!! I'll read half tonight instead of sleeping!"
+        },
+        ai: {
+          hu: "Hatalmas motiváció! Alig várom a közös önfejlesztő workshopot!",
+          en: "Huge inspiration! Ready to unlock peak morning mastery!"
+        },
+        reply_own: { hu: "haha okos. én se olvastam végig.", en: "haha fair. skipped to page 300." },
+        reply_hedged: { hu: "király! csinálsz egy 5 diás összefoglalót?", en: "amazing! mind summarizing it in 5 slides?" },
+        reply_ai: { hu: "zseniális! te vezeted a könyvklubot!", en: "brilliant! you're hosting book club!" },
+        debt_hedged: 4,
+        debt_ai: 6,
+        kindOnAi: { hu: "zseniális", en: "brilliant" }
       }
     ],
 
@@ -1512,13 +1761,18 @@
         choices: [
           {
             label: { hu: "odaadom a jobbik bögrét", en: "hand them the good mug" },
-            outcome: { hu: "„köszi” — és négy másodpercig nézzük a tejszínhabot. elég szép csend.", en: "'thanks' — and for four seconds we watch the steam. quiet feels huge." },
+            outcome: { hu: "„köszi” — és négy másodpercig nézzük a gőzt. elég szép csend.", en: "'thanks' — and for four seconds we watch the steam. quiet feels huge." },
             mood: 6, heat: 1
           },
           {
             label: { hu: "viccelek a meetinggel", en: "make a dry joke about the slide" },
             outcome: { hu: "nevet. olyan nevetés, amiből én még két hétig élek. a kávé kifut.", en: "they laugh. the kind I live off for two weeks. the coffee overflows." },
             mood: 8, heat: 2
+          },
+          {
+            label: { hu: "csendben kiveszem a fülest és csak őt hallgatom", en: "pull out the earbud and actually stay" },
+            outcome: { hu: "két percig senki nem mondja, hogy 'synergy'. aztán bejön Ruth a tejért.", en: "two whole minutes with zero corporate jargon. then Ruth walks in for milk." },
+            mood: 5, heat: 1
           }
         ]
       },
@@ -1527,7 +1781,7 @@
         minHeat: 1,
         title: { hu: "2. zápor a bejáratnál", en: "2. sudden rain under the awning" },
         setup: {
-          hu: "17:45. leszakad az ég az irodaház előtt. egyikőtöknél sincs ernyő. túl közel állunk a szélhez.",
+          hu: "17:45. leszakad az ég az irodaház előtt. egyikőtöknél sincs ernyő. túl keskeny a tető.",
           en: "17:45. sky breaks outside the lobby. neither of you has an umbrella. the awning is very narrow."
         },
         choices: [
@@ -1540,6 +1794,11 @@
             label: { hu: "nevetve berohanunk az aluljáróba", en: "run laughing to the tram stop" },
             outcome: { hu: "szépen elmosódik az egész iroda mögöttünk. mintha egy film vége lenne.", en: "the office blurs out behind us. feels like credits rolling." },
             mood: 9, heat: 2
+          },
+          {
+            label: { hu: "nézzük a pocsolyákat és hallgatunk", en: "watch the gutters flood in silence" },
+            outcome: { hu: "nem kell semmit mondani. közben a Slack 14-szer rezeg a zsebemben.", en: "nothing needs saying. Slack vibrates fourteen times in my coat anyway." },
+            mood: 6, heat: 0
           }
         ]
       },
@@ -1548,7 +1807,7 @@
         minHeat: 2,
         title: { hu: "3. éjszakai villamos", en: "3. night tram #4" },
         setup: {
-          hu: "kettős ülés hátul. sárga neon, párás ablak. egy fülhallgatót kettéosztunk. az ő vállánál sötétebb az éjszaka.",
+          hu: "kettős ülés hátul. sárga neon, párás ablak. egy fülhallgatót kettéosztunk. elsuhan a körút.",
           en: "two seats at the back. yellow streetlamps, fogged glass. sharing one pair of headphones. city lights smear past."
         },
         choices: [
@@ -1561,6 +1820,11 @@
             label: { hu: "megmutatom a kedvenc számom", en: "play my favourite track" },
             outcome: { hu: "„tényleg jó” — visszajátszatja. az egész fejhallgatós ízlésem megtért.", en: "'wait, this is good' — they replay it. my entire personality justified." },
             mood: 10, heat: 3
+          },
+          {
+            label: { hu: "lerajzolom a párás üvegre a főnök diagramját", en: "sketch the Q3 chart in condensation" },
+            outcome: { hu: "egy mosoly. egy kicsi, valódi nevetés. aztán kiszáll a Moszkvánál.", en: "one tiny real laugh. then they hop off three stops before mine." },
+            mood: 7, heat: 1
           }
         ]
       },
@@ -1579,9 +1843,14 @@
             mood: 10, heat: 2
           },
           {
-            label: { hu: "kérdezek még egy kört", en: "order one more round" },
+            label: { hu: "kérek még egy kört", en: "order one more round" },
             outcome: { hu: "túl jó este. a csengő közben a fülhallgatómban pörög.", en: "too good an evening. meanwhile my boss says my name twice on the call." },
             mood: 11, heat: 3
+          },
+          {
+            label: { hu: "fizetek és megegyezünk: holnap kinyomjuk a telefont", en: "make a pact to mute Slack tomorrow" },
+            outcome: { hu: "a legszebb hazugság, amit ma hallottam. koccintunk rá.", en: "sweetest lie I've heard all week. we clink glasses to it anyway." },
+            mood: 9, heat: 1
           }
         ]
       },
@@ -1603,12 +1872,17 @@
             label: { hu: "elmosogatok míg fő a víz", en: "do the dishes while it boils" },
             outcome: { hu: "„tök jó együtt főzni” — mondja valaki, akivel egyszer cseréltem PDF-et.", en: "'nice cooking with you' — says a person I once sent a PDF to." },
             mood: 9, heat: 2
+          },
+          {
+            label: { hu: "csak én eszem meg, és elnézem az ablakot", en: "remember I actually like cooking alone" },
+            outcome: { hu: "furcsa gondolat egy ábránd közepén. kicsit hűvös, de nyugodt.", en: "weird thought inside a daydream. slightly cool, oddly calm." },
+            mood: 6, heat: -1
           }
         ]
       },
       {
         id: "balcony",
-        minHeat: 6,
+        minHeat: 5,
         title: { hu: "6. lisszaboni erkély", en: "6. the Lisbon balcony" },
         setup: {
           hu: "két kávé a vaskorláton. narancssárga naplemente a tenger felett. itt nincs Synergo.",
@@ -1617,19 +1891,24 @@
         choices: [
           {
             label: { hu: "megnézem a telefont", en: "glimpse at my phone" },
-            outcome: { hu: "nem, ezt a jelenetet most elrontja a Slack hangja. becsukom.", en: "no. the ping ruins the sea. I drop it face down." },
+            outcome: { hu: "nem, ezt a jelenetet elrontja a Slack hangja. lefelé fordítom.", en: "no. the ping ruins the sea. I drop it face down." },
             mood: 10, heat: 2
           },
           {
             label: { hu: "csak itt maradok", en: "just stay right there" },
             outcome: { hu: "maradtam két egész percig egy olyan városban, ahol nem is vagyok.", en: "I stayed two whole minutes in a city I've never visited." },
             mood: 13, heat: 3
+          },
+          {
+            label: { hu: "megkérdezem, miért csak egy repjegyre gondolok", en: "ask myself who booked the second mug" },
+            outcome: { hu: "a korláton két csésze van. az egyiknek már kihűlt a pereme.", en: "two mugs on the iron rail. one rim already went cold." },
+            mood: 5, heat: -1
           }
         ]
       },
       {
         id: "toast",
-        minHeat: 7,
+        minHeat: 6,
         title: { hu: "7. az esküvői pohárköszöntő", en: "7. someone's wedding toast" },
         setup: {
           hu: "koccinthattok egy ismeretlen barát esküvőjén. ő feláll beszédet mondani, de előtte rám néz.",
@@ -1645,12 +1924,17 @@
             label: { hu: "belecsípem a kezem", en: "pinch my wrist gently" },
             outcome: { hu: "oké, ez már nagyon elszállt. még jó, hogy csak 14:12 van.", en: "okay, that one went far. good thing it's only 14:12." },
             mood: 6, heat: 1
+          },
+          {
+            label: { hu: "megiszom a pezsgőt és kisétálok az udvarra", en: "slip out to the quiet courtyard" },
+            outcome: { hu: "kint jobb a zene. bent még mindig mindenki ugyanazon nevet.", en: "better air outside. inside everyone's still laughing at the same slide." },
+            mood: 7, heat: 0
           }
         ]
       },
       {
         id: "flat",
-        minHeat: 8,
+        minHeat: 7,
         title: { hu: "8. a napos lakás", en: "8. the flat with morning light" },
         setup: {
           hu: "üres parketta, nagy ablak, reggeli napfény. „itt elfér a könyvespolcod” — hallom. a kupacnak sincs semmi súlya.",
@@ -1664,8 +1948,117 @@
           },
           {
             label: { hu: "kinyitom a szemem", en: "open my eyes" },
-            outcome: { hu: "még mindig a szürke monitor előtt ülök. a lámpának még mindig nincs dobozán kívüli élete.", en: "still at the grey monitor. the lamp is still inside its box." },
+            outcome: { hu: "még mindig a szürke monitor előtt ülök. a lámpa még mindig dobozban van.", en: "still at the grey monitor. the lamp is still inside its box." },
             mood: 4, heat: -1
+          },
+          {
+            label: { hu: "elképzelem a saját polcom, csak egy név nélkül", en: "keep the sunlit room, drop the second name" },
+            outcome: { hu: "meglepően tágas így is. befér egy növény és egy tiszta asztal.", en: "surprisingly roomy without anyone watching. fits one plant and a clean desk." },
+            mood: 9, heat: -1
+          }
+        ]
+      },
+      {
+        id: "rooftop",
+        minHeat: 1,
+        title: { hu: "9. tetőterasz naplemente után", en: "9. rooftop after dusk" },
+        setup: {
+          hu: "a betonpárkány még langyos. két üveg hideg üdítő, lent villognak az irodaablakok. egyikőtök se néz le.",
+          en: "concrete parapet still warm. two cold bottles, office windows blinking below. neither of us looks down."
+        },
+        choices: [
+          {
+            label: { hu: "odatolom mellé a másik üveget", en: "slide the other bottle closer" },
+            outcome: { hu: "csörren az üveg. apró hang, de órákig visszhangzik.", en: "glass clinks softly. tiny sound, rings in my head all evening." },
+            mood: 9, heat: 2
+          },
+          {
+            label: { hu: "megszámoljuk, hány neon ég még", en: "count how many desks are still lit" },
+            outcome: { hu: "hét emelettel lejjebb valaki még mindig Excel-t színez. kicsit sajnálom.", en: "seven floors down someone is still shading cells. glad it isn't me — for five seconds." },
+            mood: 7, heat: 1
+          },
+          {
+            label: { hu: "elmegyek előbb, mielőtt lehűl a szél", en: "head down before the wind turns" },
+            outcome: { hu: "egész felnőtt döntés volt. kár, hogy csak képzeltem.", en: "suspiciously healthy exit. shame it happened inside a spreadsheet tab." },
+            mood: 5, heat: -1
+          }
+        ]
+      },
+      {
+        id: "bookstore",
+        minHeat: 2,
+        title: { hu: "10. szűk antikvárium, esőben", en: "10. narrow bookshop in the rain" },
+        setup: {
+          hu: "párás ablak, mennyezetig érő polcok, egy meleg villanykörte. ugyanannál a sorozatnál állunk meg.",
+          en: "fogged glass, ceiling-high shelves, one warm bulb. both of us stop in front of the exact same spine."
+        },
+        choices: [
+          {
+            label: { hu: "megemlítem a kedvenc fejezetem", en: "mention my favourite chapter" },
+            outcome: { hu: "„komolyan? nekem is.” — és máris megvettem három könyvet, amit sose olvasok ki.", en: "'wait, same.' — instantly buying three hardcovers I'll leave unopened." },
+            mood: 10, heat: 3
+          },
+          {
+            label: { hu: "hagynám, hogy ő vegye le előbb", en: "step back and let them grab it" },
+            outcome: { hu: "elmosolyodik, de a kezemben marad a csend. szép, kesernyés kép.", en: "they smile, take the book, leave me the quiet aisle. neat." },
+            mood: 6, heat: 1
+          },
+          {
+            label: { hu: "leveszek egy teljesen mást magamnak", en: "pick a weird paperback just for me" },
+            outcome: { hu: "valami szürreális képregény. senkinek nem kell róla beszámolni.", en: "some odd sci-fi paperback. zero audience required." },
+            mood: 8, heat: 0
+          }
+        ]
+      },
+      {
+        id: "airport",
+        minHeat: 4,
+        title: { hu: "11. indulási terminál, 05:20", en: "11. departure gate, 05:20" },
+        setup: {
+          hu: "kattog a járat-tábla. kint kék kifutófények. két bőrönd áll a pad mellett, és nincs határidő.",
+          en: "split-flap board clicks overhead. blue runway lights outside. two carry-ons beside the bench, zero deadlines."
+        },
+        choices: [
+          {
+            label: { hu: "fogok két papírpoharas kávét", en: "grab two airport coffees" },
+            outcome: { hu: "túlárazott, keserű, tökéletes. csak ne kérdezd, hova repülünk.", en: "overpriced, burnt, immaculate. just don't ask which city is on the ticket." },
+            mood: 11, heat: 3
+          },
+          {
+            label: { hu: "kitörlöm fejben a céges naptárt", en: "mentally clear the whole calendar" },
+            outcome: { hu: "tizenhat üres négyzet. még a hívás is halkabb lesz tőle.", en: "sixteen empty squares. even the live stand-up fades out." },
+            mood: 9, heat: 1
+          },
+          {
+            label: { hu: "csak nézem a kifutót egyedül", en: "watch the runway lights alone" },
+            outcome: { hu: "szép az is, ha csak én vagyok a táskával. egyszer tényleg.", en: "turns out one suitcase looks clean enough too. someday." },
+            mood: 7, heat: -1
+          }
+        ]
+      },
+      {
+        id: "elevator",
+        minHeat: 3,
+        title: { hu: "12. elakadt lift a hatodikon", en: "12. stalled lift on floor 6" },
+        setup: {
+          hu: "kattanás, aztán piros vészfény. a '6' világít. mindkettőnk telefonján nincs térerő.",
+          en: "metallic clunk, then dim red strip light. '6' glows on the panel. zero bars on either phone."
+        },
+        choices: [
+          {
+            label: { hu: "megnyomom a csengőt és viccelek a helyzettel", en: "hit the bell and crack a deadpan joke" },
+            outcome: { hu: "„na végre egy meeting agenda nélkül” — mondja. élek.", en: "'finally a meeting with no deck' — they grin. I evaporate." },
+            mood: 10, heat: 3
+          },
+          {
+            label: { hu: "nekidőlök a falnak és lelassulok", en: "lean back and enjoy the zero bars" },
+            outcome: { hu: "furcsán biztonságos, amikor senki nem tud elérni.", en: "strangely peaceful when nobody on earth can ping you." },
+            mood: 8, heat: 1
+          },
+          {
+            label: { hu: "figyelem a csöndet, míg elindul újra", en: "wait quietly till the motor hums" },
+            outcome: { hu: "öt másodperc múlva nyílik az ajtó. mindenki visszaveszi a maszkját.", en: "doors slide open in five seconds. everyone puts their office face back on." },
+            mood: 5, heat: 0
           }
         ]
       }
@@ -1944,12 +2337,19 @@
         { id: "boxes", item: "carton", name: { hu: "rendszerező dobozok", en: "stacking boxes" }, price: 22, inCase: false },
         { id: "lamp", item: "lamp", name: { hu: "meleg állólámpa", en: "amber desk lamp" }, price: 39, inCase: true },
         { id: "planner", item: "book", name: { hu: "2027-es fókusz határidőnapló", en: "2027 focus planner" }, price: 18, inCase: false },
-        { id: "oat_pack", item: "bag", name: { hu: "negyedik zabtej pakk", en: "fourth oat-milk pack" }, price: 14, inCase: false }
+        { id: "oat_pack", item: "bag", name: { hu: "negyedik zabtej pakk", en: "fourth oat-milk pack" }, price: 14, inCase: false },
+        { id: "mech_keys", item: "keyboard", name: { hu: "csendes mechanikus billentyűzet", en: "quiet mechanical keyboard" }, price: 68, inCase: false },
+        { id: "desk_fan", item: "lamp", name: { hu: "retro krém asztali ventilátor", en: "retro cream desk fan" }, price: 29, inCase: false },
+        { id: "stone_mug", item: "coffee_lid", name: { hu: "kézzel dobott kőbögre (van öt)", en: "wheel-thrown mug (I own five)" }, price: 24, inCase: true },
+        { id: "analog_journal", item: "book", name: { hu: "pontozott notesz (nem fogom megírni)", en: "dot-grid notebook (won't use it)" }, price: 16, inCase: false }
       ],
       scentvault: [
         { id: "sc_linen", item: "perfume", name: { hu: "Clean Linen No. 2", en: "Clean Linen No. 2" }, price: 46, isIt: false },
         { id: "sc_cedar", item: "perfume", name: { hu: "Quiet Cedar", en: "Quiet Cedar" }, price: 52, isIt: false },
         { id: "sc_rain", item: "perfume", name: { hu: "Tram Rain 04", en: "Tram Rain 04" }, price: 49, isIt: false },
+        { id: "sc_concrete", item: "perfume", name: { hu: "Concrete & Regret 07", en: "Concrete & Regret 07" }, price: 58, isIt: false },
+        { id: "sc_lounge", item: "perfume", name: { hu: "Airport Lounge 06:10", en: "Airport Lounge 06:10" }, price: 64, isIt: false },
+        { id: "sc_static", item: "perfume", name: { hu: "Sunday Static", en: "Sunday Static" }, price: 55, isIt: false },
         { id: "sc_vespera", item: "perfume", name: { hu: "Vespera No. 9 (mindenki ezt fújja)", en: "Vespera No. 9 (everyone wears it)" }, price: 88, isIt: true }
       ],
       cliptok: [
@@ -1970,7 +2370,9 @@
         { id: "j_lib", title: { hu: "Irodavezető", en: "Office Manager" }, company: "City Library", pay: "€39k", line: { hu: "csendes. nagyon csendes.", en: "quiet. very quiet." } },
         { id: "j_civic", title: { hu: "Programmenedzser", en: "Programme Manager" }, company: "Civic Data Office", pay: "€55k", line: { hu: "35 óra. 6 után nincs üzenet.", en: "35 hours. no messages after six." } },
         { id: "j_vantage", title: { hu: "Product Owner", en: "Product Owner" }, company: "Vantage Loop", pay: "€60-68k", line: { hu: "korlátlan szabadság (senki nem veszi ki)", en: "unlimited holiday (nobody takes it)" } },
-        { id: "j_north", title: { hu: "Belső eszközök vezetője", en: "Internal Tools Lead" }, company: "Northlight Freight", pay: "€58-64k", line: { hu: "kis csapat. tényleg az.", en: "a small team. they mean it." } }
+        { id: "j_north", title: { hu: "Belső eszközök vezetője", en: "Internal Tools Lead" }, company: "Northlight Freight", pay: "€58-64k", line: { hu: "kis csapat. tényleg az.", en: "a small team. they mean it." } },
+        { id: "j_press", title: { hu: "Gyártásszervező", en: "Production Coordinator" }, company: "Paperworks Press", pay: "€43-47k", line: { hu: "nyomdaszag. két kávé. senki nem mondja, hogy szinergia.", en: "ink smell. two coffees. nobody says synergy." } },
+        { id: "j_archive", title: { hu: "Gyűjteményi rendszerező", en: "Archive Registrar" }, company: "Körút Archive", pay: "€41-46k", line: { hu: "mások dobozait rendezed. fizetésért.", en: "organising other people's boxes. for pay." } }
       ],
       interviewQs: [
         {
@@ -2215,7 +2617,11 @@
       { kind: "skull", title: "FATAL TONE", text: { hu: "PONT A 'KÖSZI' VÉGÉN", en: "FULL STOP AFTER 'THX'" }, btnA: { hu: "PÁNIK", en: "PANIC" } },
       { kind: "black", title: "HEAP.DRV", text: { hu: "NINCS TÖBB HELY A SZOBÁBAN", en: "LOW FLOOR SPACE" }, btnA: { hu: "RENDEZ", en: "STACK" } },
       { kind: "blue", title: "COFFEE.SYS", text: { hu: "A KÁVÉGÉP ÜRES", en: "WATER TANK EMPTY" }, btnA: { hu: "OK", en: "OK" } },
-      { kind: "black", title: "MONDAY.EXE", text: { hu: "NEM VETTE ÉSZRE A FELSŐT", en: "NOBODY NOTICED THE TOP" }, btnA: { hu: "HÁTHA", en: "MAYBE" } }
+      { kind: "black", title: "MONDAY.EXE", text: { hu: "NEM VETTE ÉSZRE A FELSŐT", en: "NOBODY NOTICED THE TOP" }, btnA: { hu: "HÁTHA", en: "MAYBE" } },
+      { kind: "blue", title: "READRECEIPT.SYS", text: { hu: "23:14 ÓTA 'LÁTTA'", en: "MARKED 'SEEN' SINCE 23:14" }, btnA: { hu: "MÉGSE", en: "CANCEL" }, btnB: { hu: "FRISSÍT", en: "REFRESH" } },
+      { kind: "black", title: "CART.DLL", text: { hu: "MÁR CSAK €6 AZ INGYEN SZÁLLÍTÁS", en: "€6 AWAY FROM FREE SHIPPING" }, btnA: { hu: "MÉG EGYET", en: "ADD ONE" }, btnB: { hu: "BEZÁR", en: "CLOSE" }, cheeky: true },
+      { kind: "skull", title: "DELUSION.EXE", text: { hu: "EZ A BETŰTÍPUS NEM JELENT SEMMIT", en: "THAT FONT CHOICE MEANS NOTHING" }, btnA: { hu: "DE IGEN", en: "IT DOES" }, btnB: { hu: "OK", en: "OK" } },
+      { kind: "blue", title: "SUNDAY.COM", text: { hu: "17:58 — HÉTFŐ BETÖLTÉSE...", en: "17:58 — LOADING MONDAY..." }, btnA: { hu: "LEÁLLÍT", en: "ABORT" }, cheeky: true }
     ],
 
     endings: {
